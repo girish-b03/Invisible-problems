@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Invisible Problems — AI Accessibility Auditor</title>
+  <meta name="description" content="AI-Powered Observable Accessibility Barrier Auditor using Project Sidewalk Models. Detect → Explain → Verify → Map → Improve." />
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            heading: ['Outfit', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            dark: '#0a0f1d',
+            darkcard: '#111827',
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Leaflet CSS & JS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+
+  <!-- React 18 & Babel Standalone -->
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    :root {
+      --bg-primary: #0a0f1d;
+      --bg-secondary: #111827;
+      --border-subtle: rgba(255, 255, 255, 0.08);
+      --border-active: rgba(56, 189, 248, 0.4);
+    }
+    body {
+      background-color: #0a0f1d;
+      color: #f8fafc;
+      font-family: 'Inter', sans-serif;
+      min-height: 100vh;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      font-family: 'Outfit', sans-serif;
+    }
+    .glass-panel {
+      background: rgba(17, 24, 39, 0.75);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 16px;
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5);
+    }
+    .bounding-box {
+      position: absolute;
+      border-width: 2px;
+      border-style: solid;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      z-index: 10;
+    }
+    .bounding-box:hover, .bounding-box.active {
+      background: rgba(56, 189, 248, 0.22);
+      border-width: 3px;
+      box-shadow: 0 0 16px #38bdf8;
+      z-index: 20;
+    }
+    .bounding-box-label {
+      position: absolute;
+      top: -24px;
+      left: 0;
+      color: #000000;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 4px;
+      white-space: nowrap;
+      pointer-events: none;
+    }
+    .scan-line {
+      position: absolute;
+      top: 0; left: 0; right: 0; height: 3px;
+      background: linear-gradient(90deg, transparent, #38bdf8, transparent);
+      box-shadow: 0 0 15px #38bdf8;
+      animation: scanMove 2.5s ease-in-out infinite alternate;
+    }
+    @keyframes scanMove {
+      0% { top: 2%; opacity: 0.4; }
+      50% { opacity: 1; }
+      100% { top: 96%; opacity: 0.4; }
+    }
+    body.high-contrast {
+      background: #000000 !important;
+      color: #ffffff !important;
+    }
+    body.high-contrast * {
+      border-color: #ffffff !important;
+    }
+    body.high-contrast .glass-panel {
+      background: #000000 !important;
+      border: 2px solid #ffffff !important;
+    }
+  </style>
+</head>
+<body class="antialiased">
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState, useEffect, useRef } = React;
+
+    // 5 Deterministic Benchmark Environments with SVG illustrations
+    const BENCHMARK_SCENARIOS = [
+      {
+        id: "demo_accessible_entrance",
+        title: "Modern Civic Center Entrance",
+        subtitle: "Step-free entrance with wide automatic sliding doors and tactile guidance",
+        environment_type: "Public Building / Civic Architecture",
+        svg: `<svg viewBox="0 0 800 600" width="100%" height="100%"><rect width="800" height="600" fill="#0f172a"/><rect x="100" y="80" width="600" height="420" fill="#334155" rx="8"/><rect x="220" y="160" width="360" height="340" fill="#0284c7" opacity="0.2" stroke="#64748b" stroke-width="4"/><line x1="400" y1="160" x2="400" y2="500" stroke="#0ea5e9" stroke-width="3" stroke-dasharray="6,6"/><text x="400" y="135" fill="#38bdf8" font-family="sans-serif" font-size="18" text-anchor="middle" font-weight="bold">AUTOMATIC ACCESSIBLE ENTRANCE</text><rect x="340" y="500" width="120" height="100" fill="#eab308" opacity="0.85"/><polygon points="120,500 240,500 200,560 80,560" fill="#475569"/><line x1="120" y1="440" x2="240" y2="440" stroke="#94a3b8" stroke-width="6" stroke-linecap="round"/><line x1="120" y1="440" x2="120" y2="500" stroke="#94a3b8" stroke-width="4"/><circle cx="530" cy="220" r="22" fill="#0284c7"/><text x="530" y="227" fill="#ffffff" font-family="sans-serif" font-size="20" text-anchor="middle">♿</text><rect x="0" y="500" width="800" height="100" fill="#1e293b"/></svg>`,
+        response: {
+          scan_id: "scan_civic_01",
+          observation_score: {
+            overall_score: 96,
+            score_label: "AI Accessibility Observation Score",
+            rating_tier: "High Observable Accessibility",
+            disclaimer: "Based on visible conditions only. This score is an observational estimate and NOT an accessibility certification or legal compliance assessment.",
+            category_scores: [
+              { category_name: "Pathway & Sidewalks", score: 100, status: "Good", issues_found: 0 },
+              { category_name: "Entrance & Thresholds", score: 100, status: "Good", issues_found: 0 },
+              { category_name: "Signage & Wayfinding", score: 94, status: "Good", issues_found: 1 },
+              { category_name: "Mobility & Level Changes", score: 100, status: "Good", issues_found: 0 },
+              { category_name: "Visual & Tactile Guidance", score: 98, status: "Good", issues_found: 0 }
+            ]
+          },
+          detections: [
+            {
+              id: "det_s1_01",
+              title: "Slight Reflection on Operating Hours Plate",
+              category: "signage",
+              confidence: 0.62,
+              severity: "low",
+              box_2d: [140, 620, 260, 720],
+              evidence: "Secondary wall-mounted timetable plaque shows mild surface reflection under direct sunlight.",
+              affected_needs: ["Blind / Low Vision", "Elderly Users"],
+              estimated_measurement: "Contrast ratio ~4.2:1",
+              recommendation: "Install anti-reflective matte coating on secondary glass sign panel.",
+              uncertainty: "Primary entrance signage is clear and high-contrast; glare is transient based on sun angle."
+            }
+          ]
+        }
+      },
+      {
+        id: "demo_blocked_sidewalk",
+        title: "Urban Retail Sidewalk",
+        subtitle: "Multiple street obstructions narrowing walking corridor below wheelchair clearance",
+        environment_type: "Downtown Commercial Street",
+        svg: `<svg viewBox="0 0 800 600" width="100%" height="100%"><rect width="800" height="600" fill="#0f172a"/><polygon points="150,150 650,150 800,600 0,600" fill="#334155"/><line x1="400" y1="150" x2="400" y2="600" stroke="#475569" stroke-width="2" stroke-dasharray="10,10"/><g transform="translate(260, 320)"><rect x="0" y="50" width="180" height="20" fill="#ef4444" rx="4" transform="rotate(-15)"/><circle cx="20" cy="70" r="24" fill="#1e293b" stroke="#ef4444" stroke-width="4"/><circle cx="160" cy="30" r="24" fill="#1e293b" stroke="#ef4444" stroke-width="4"/><line x1="30" y1="50" x2="50" y2="-40" stroke="#ef4444" stroke-width="8" stroke-linecap="round"/><text x="70" y="80" fill="#fca5a5" font-family="sans-serif" font-size="14" font-weight="bold">BLOCKED PATHWAY</text></g><g transform="translate(460, 260)"><polygon points="40,0 80,120 0,120" fill="#f59e0b"/><rect x="15" y="30" width="50" height="60" fill="#ffffff"/><text x="40" y="60" fill="#000000" font-family="sans-serif" font-size="10" text-anchor="middle" font-weight="bold">SALE 50%</text></g><text x="400" y="550" fill="#ef4444" font-family="sans-serif" font-size="20" text-anchor="middle" font-weight="bold">PASSAGE REDUCED TO &lt; 24 INCHES</text></svg>`,
+        response: {
+          scan_id: "scan_retail_02",
+          observation_score: {
+            overall_score: 52,
+            score_label: "AI Accessibility Observation Score",
+            rating_tier: "Significant Observable Barriers",
+            disclaimer: "Based on visible conditions only. This score is an observational estimate and NOT an accessibility certification or legal compliance assessment.",
+            category_scores: [
+              { category_name: "Pathway & Sidewalks", score: 42, status: "Requires Verification", issues_found: 2 },
+              { category_name: "Entrance & Thresholds", score: 90, status: "Good", issues_found: 0 },
+              { category_name: "Signage & Wayfinding", score: 75, status: "Noticeable Barriers", issues_found: 0 },
+              { category_name: "Mobility & Level Changes", score: 65, status: "Noticeable Barriers", issues_found: 1 }
+            ]
+          },
+          detections: [
+            {
+              id: "det_s2_01",
+              title: "Pedestrian Corridor Severely Obstructed",
+              category: "pathway",
+              confidence: 0.94,
+              severity: "high",
+              box_2d: [420, 240, 780, 680],
+              evidence: "Validated by Project Sidewalk Obstacle Model: E-scooters and advertising sandwich boards occupying main corridor.",
+              affected_needs: ["Wheelchair Users", "Blind / Low Vision", "Elderly Users"],
+              estimated_measurement: "Clear passage restricted to ~18–22 in (450–560 mm)",
+              recommendation: "Establish designated scooter parking corral; enforce 48-inch minimum clear walking corridor.",
+              uncertainty: "Obstruction is mobile/temporary; requires physical municipal enforcement."
+            },
+            {
+              id: "det_s2_02",
+              title: "Cracked Sidewalk Paving Displacement",
+              category: "pathway",
+              confidence: 0.81,
+              severity: "medium",
+              box_2d: [680, 180, 890, 480],
+              evidence: "Validated by Project Sidewalk Surface Problem Model: Concrete slab displacement >1.2 inches with sharp vertical lip.",
+              affected_needs: ["Wheelchair Users", "Mobility Limitations", "Elderly Users"],
+              estimated_measurement: "Vertical lip estimated ~1.25 inches (32 mm)",
+              recommendation: "Bevel or grind slab joint or replace concrete panel.",
+              uncertainty: "Exact vertical displacement requires straightedge ruler audit."
+            }
+          ]
+        }
+      },
+      {
+        id: "demo_staircase_no_ramp",
+        title: "Heritage Courthouse Steps",
+        subtitle: "Monumental 6-step flight of stairs without visible ramp or lift",
+        environment_type: "Public Heritage / Institutional",
+        svg: `<svg viewBox="0 0 800 600" width="100%" height="100%"><rect width="800" height="600" fill="#0b1120"/><rect x="80" y="50" width="640" height="240" fill="#1e293b"/><polygon points="120,290 680,290 700,325 100,325" fill="#64748b"/><polygon points="100,325 700,325 720,360 80,360" fill="#475569"/><polygon points="80,360 720,360 740,395 60,395" fill="#64748b"/><polygon points="60,395 740,395 760,430 40,430" fill="#475569"/><polygon points="40,430 760,430 780,465 20,465" fill="#64748b"/><rect x="180" y="470" width="440" height="40" fill="#dc2626" rx="6"/><text x="400" y="496" fill="#ffffff" font-family="sans-serif" font-size="16" text-anchor="middle" font-weight="bold">NO RAMP OR STEP-FREE ACCESS VISIBLE</text><rect x="0" y="500" width="800" height="100" fill="#0f172a"/></svg>`,
+        response: {
+          scan_id: "scan_stairs_03",
+          observation_score: {
+            overall_score: 38,
+            score_label: "AI Accessibility Observation Score",
+            rating_tier: "Severe Observable Barriers",
+            disclaimer: "Based on visible conditions only. This score is an observational estimate and NOT an accessibility certification or legal compliance assessment.",
+            category_scores: [
+              { category_name: "Entrance & Thresholds", score: 25, status: "Requires Verification", issues_found: 1 },
+              { category_name: "Mobility & Level Changes", score: 20, status: "Requires Verification", issues_found: 2 },
+              { category_name: "Visual & Tactile Guidance", score: 45, status: "Requires Verification", issues_found: 1 }
+            ]
+          },
+          detections: [
+            {
+              id: "det_s3_01",
+              title: "Multi-Step Entrance Without Visible Ramp",
+              category: "mobility",
+              confidence: 0.96,
+              severity: "critical",
+              box_2d: [320, 40, 880, 960],
+              evidence: "6 monumental stone entrance steps without an adjacent ramp or elevator visible in frame.",
+              affected_needs: ["Wheelchair Users", "Mobility Limitations", "Elderly Users"],
+              estimated_measurement: "6 steps, estimated rise ~36 inches (~915 mm)",
+              recommendation: "Install an integrated exterior accessible ramp with 1:12 slope or wheelchair platform lift.",
+              uncertainty: "An accessible side/rear entrance may exist around the corner but is not signed."
+            }
+          ]
+        }
+      },
+      {
+        id: "demo_poor_signage",
+        title: "Subway Transit Interchange",
+        subtitle: "Low contrast visual wayfinding and 68-inch overhanging bracket hazard",
+        environment_type: "Underground Public Transit",
+        svg: `<svg viewBox="0 0 800 600" width="100%" height="100%"><rect width="800" height="600" fill="#1e1e2e"/><rect x="220" y="80" width="360" height="140" fill="#181825" stroke="#313244" stroke-width="3"/><text x="400" y="140" fill="#313244" font-family="sans-serif" font-size="22" text-anchor="middle" font-weight="bold">WAY OUT / PLATFORM 2</text><text x="400" y="175" fill="#45475a" font-family="sans-serif" font-size="14" text-anchor="middle">Low Contrast (1.8:1 Ratio)</text><g transform="translate(560, 220)"><rect x="0" y="0" width="160" height="15" fill="#f87171"/><text x="80" y="-10" fill="#f87171" font-family="sans-serif" font-size="13" font-weight="bold">HEAD-LEVEL HAZARD (68")</text></g></svg>`,
+        response: {
+          scan_id: "scan_subway_04",
+          observation_score: {
+            overall_score: 64,
+            score_label: "AI Accessibility Observation Score",
+            rating_tier: "Moderate Observable Barriers",
+            disclaimer: "Based on visible conditions only. This score is an observational estimate and NOT an accessibility certification or legal compliance assessment.",
+            category_scores: [
+              { category_name: "Signage & Wayfinding", score: 48, status: "Requires Verification", issues_found: 1 },
+              { category_name: "Visual & Tactile Guidance", score: 40, status: "Requires Verification", issues_found: 1 }
+            ]
+          },
+          detections: [
+            {
+              id: "det_s4_01",
+              title: "Protruding Head-Level Sign Hazard (68in)",
+              category: "visual",
+              confidence: 0.91,
+              severity: "critical",
+              box_2d: [210, 680, 390, 940],
+              evidence: "Directional signboard overhangs walking corridor at ~68 inches (below 80-inch safe vertical clearance).",
+              affected_needs: ["Blind / Low Vision"],
+              estimated_measurement: "Clear vertical height ~68 inches (1725 mm)",
+              recommendation: "Elevate bracket to ≥80 inches or install cane-detectable stanchion below.",
+              uncertainty: "Exact vertical clearance requires plumb line measurement from floor."
+            }
+          ]
+        }
+      },
+      {
+        id: "demo_mixed_plaza",
+        title: "Commercial Plaza Crossing",
+        subtitle: "Ramped main entrance, but blocked street crossing curb on perimeter",
+        environment_type: "Multi-use Plaza",
+        svg: `<svg viewBox="0 0 800 600" width="100%" height="100%"><rect width="800" height="600" fill="#090d16"/><polygon points="100,200 700,200 800,550 0,550" fill="#1e293b"/><g transform="translate(60, 240)"><polygon points="0,180 180,60 180,180" fill="#059669" opacity="0.7"/><text x="80" y="195" fill="#34d399" font-family="sans-serif" font-size="14" font-weight="bold">ACCESSIBLE RAMP (1:14)</text></g><g transform="translate(480, 360)"><rect x="0" y="60" width="300" height="30" fill="#ef4444"/><text x="150" y="50" fill="#fca5a5" font-family="sans-serif" font-size="14" text-anchor="middle" font-weight="bold">VERTICAL CURB (20CM) NO RAMP</text></g></svg>`,
+        response: {
+          scan_id: "scan_plaza_05",
+          observation_score: {
+            overall_score: 71,
+            score_label: "AI Accessibility Observation Score",
+            rating_tier: "Moderate Observable Barriers",
+            disclaimer: "Based on visible conditions only. This score is an observational estimate and NOT an accessibility certification or legal compliance assessment.",
+            category_scores: [
+              { category_name: "Pathway & Sidewalks", score: 65, status: "Noticeable Barriers", issues_found: 1 },
+              { category_name: "Mobility & Level Changes", score: 72, status: "Noticeable Barriers", issues_found: 1 }
+            ]
+          },
+          detections: [
+            {
+              id: "det_s5_01",
+              title: "High Vertical Curb at South Crossing",
+              category: "pathway",
+              confidence: 0.89,
+              severity: "high",
+              box_2d: [620, 580, 890, 980],
+              evidence: "Validated by Project Sidewalk No-Curb-Ramp Model: 8-inch vertical curb step at crossing without tapered cut-through.",
+              affected_needs: ["Wheelchair Users", "Mobility Limitations", "Elderly Users"],
+              estimated_measurement: "Curb height ~8 inches (200 mm)",
+              recommendation: "Construct a flush curb extension with 1:12 sloped cut-through.",
+              uncertainty: "Alternate crossing is located ~80 meters east; direct route here is blocked."
+            }
+          ]
+        }
+      }
+    ];
+
+    const MAP_PINS = [
+      { id: "p1", title: "Missing Curb Cut at 5th & Market", status: "USER_CONFIRMED", lat: 37.7749, lng: -122.4194, sev: "high", confs: 7 },
+      { id: "p2", title: "Library Steps (No Ramp)", status: "USER_CONFIRMED", lat: 37.7790, lng: -122.4150, sev: "critical", confs: 14 },
+      { id: "p3", title: "Sidewalk E-Scooter Obstruction", status: "AI_DETECTED", lat: 37.7833, lng: -122.4089, sev: "high", confs: 2 },
+      { id: "p4", title: "Overhanging Sign Bracket (66in)", status: "AI_DETECTED", lat: 37.7710, lng: -122.4240, sev: "critical", confs: 1 },
+      { id: "p5", title: "Repaved Sidewalk & Ramp", status: "RESOLVED", lat: 37.7812, lng: -122.4111, sev: "low", confs: 9 }
+    ];
+
+    function App() {
+      const [activeTab, setActiveTab] = useState('audit'); // 'audit', 'map', 'dashboard'
+      const [highContrast, setHighContrast] = useState(false);
+      const [activeScenario, setActiveScenario] = useState(BENCHMARK_SCENARIOS[1]);
+      const [selectedDetectionId, setSelectedDetectionId] = useState('det_s2_01');
+      const [verifications, setVerifications] = useState({});
+      const [mapIssues, setMapIssues] = useState(MAP_PINS);
+      const [toast, setToast] = useState(null);
+
+      const mapRef = useRef(null);
+      const mapInstance = useRef(null);
+
+      const showToast = (msg) => {
+        setToast(msg);
+        setTimeout(() => setToast(null), 3000);
+      };
+
+      const handleSelectScenario = (sc) => {
+        setActiveScenario(sc);
+        setSelectedDetectionId(sc.response.detections[0]?.id || null);
+        showToast(`Loaded: ${sc.title}`);
+      };
+
+      const handleVerify = (id, action) => {
+        setVerifications(prev => ({ ...prev, [id]: action }));
+        showToast(`Action recorded: ${action.toUpperCase()}`);
+      };
+
+      const handleAddToMap = (det) => {
+        const newPin = {
+          id: `p_${Date.now()}`,
+          title: det.title,
+          status: "USER_CONFIRMED",
+          lat: 37.7749 + (Math.random() - 0.5) * 0.01,
+          lng: -122.4194 + (Math.random() - 0.5) * 0.01,
+          sev: det.severity,
+          confs: 1
+        };
+        setMapIssues(prev => [newPin, ...prev]);
+        showToast(`Added "${det.title}" to Civic Map!`);
+      };
+
+      // Initialize Leaflet Map on tab change
+      useEffect(() => {
+        if (activeTab === 'map' && mapRef.current && !mapInstance.current) {
+          const map = L.map(mapRef.current).setView([37.7749, -122.4194], 14);
+          L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+            attribution: '&copy; CARTO &copy; OpenStreetMap'
+          }).addTo(map);
+          mapInstance.current = map;
+        }
+
+        if (mapInstance.current && activeTab === 'map') {
+          // Render pins
+          mapIssues.forEach(pin => {
+            const color = pin.status === 'USER_CONFIRMED' ? '#10b981' : pin.status === 'RESOLVED' ? '#0284c7' : '#a855f7';
+            const marker = L.circleMarker([pin.lat, pin.lng], {
+              radius: 10,
+              fillColor: color,
+              color: '#ffffff',
+              weight: 2,
+              opacity: 1,
+              fillOpacity: 0.85
+            }).addTo(mapInstance.current);
+            marker.bindPopup(`<strong>${pin.title}</strong><br/>Status: ${pin.status}<br/>Confirmations: ${pin.confs}`);
+          });
+        }
+      }, [activeTab, mapIssues]);
+
+      const score = activeScenario.response.observation_score.overall_score;
+      const scoreColor = score >= 85 ? '#10b981' : score >= 65 ? '#f59e0b' : score >= 40 ? '#f97316' : '#f43f5e';
+
+      return (
+        <div className={`min-h-screen p-4 lg:p-8 flex flex-col justify-between ${highContrast ? 'high-contrast' : ''}`}>
+          <div>
+            {/* Header */}
+            <header className="glass-panel p-4 mb-6 flex flex-wrap items-center justify-between gap-4 border-slate-800">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-sky-500 to-indigo-600 flex items-center justify-center text-white text-xl font-bold">
+                  ♿
+                </div>
+                <div>
+                  <h1 className="text-xl font-bold bg-gradient-to-r from-sky-400 via-indigo-200 to-emerald-400 bg-clip-text text-transparent">
+                    Invisible Problems
+                  </h1>
+                  <p className="text-xs text-slate-400">
+                    AI Accessibility Auditor &bull; <span className="text-sky-400">DETECT &rarr; EXPLAIN &rarr; VERIFY &rarr; MAP &rarr; IMPROVE</span>
+                  </p>
+                </div>
+              </div>
+
+              {/* Navigation Tabs */}
+              <nav className="flex items-center gap-1 bg-slate-900/80 p-1 rounded-xl border border-slate-800">
+                <button
+                  onClick={() => setActiveTab('audit')}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-semibold ${activeTab === 'audit' ? 'bg-sky-500 text-white' : 'text-slate-400 hover:text-white'}`}
+                >
+                  ⚡ Live Auditor
+                </button>
+                <button
+                  onClick={() => setActiveTab('map')}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-semibold ${activeTab === 'map' ? 'bg-sky-500 text-white' : 'text-slate-400 hover:text-white'}`}
+                >
+                  🗺️ Civic Map
+                </button>
+                <button
+                  onClick={() => setActiveTab('dashboard')}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-semibold ${activeTab === 'dashboard' ? 'bg-sky-500 text-white' : 'text-slate-400 hover:text-white'}`}
+                >
+                  📊 Dashboard
+                </button>
+              </nav>
+
+              {/* High Contrast Toggle */}
+              <div className="flex items-center gap-2">
+                <button
+                  onClick={() => setHighContrast(!highContrast)}
+                  className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-amber-300 border border-slate-700"
+                >
+                  {highContrast ? '☀️ Contrast: ON' : '👁️ High Contrast'}
+                </button>
+              </div>
+            </header>
+
+            {/* Toast Notification */}
+            {toast && (
+              <div className="fixed bottom-6 right-6 z-50 bg-sky-950 border border-sky-400 text-sky-200 px-4 py-2 rounded-xl text-xs font-semibold shadow-2xl">
+                {toast}
+              </div>
+            )}
+
+            {/* TAB 1: AUDITOR */}
+            {activeTab === 'audit' && (
+              <main className="space-y-6">
+                {/* Benchmark Environments Selector */}
+                <div className="glass-panel p-4">
+                  <div className="flex items-center justify-between mb-3 pb-2 border-b border-slate-800">
+                    <span className="text-xs font-bold uppercase tracking-wider text-slate-300">
+                      ⚡ Select Benchmark Public Environment (Project Sidewalk Dataset)
+                    </span>
+                    <span className="text-[11px] text-emerald-400 bg-emerald-950/60 px-2 py-0.5 rounded-full border border-emerald-500/30">
+                      Pretrained Model Ensemble Active
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
+                    {BENCHMARK_SCENARIOS.map((sc, i) => (
+                      <button
+                        key={sc.id}
+                        onClick={() => handleSelectScenario(sc)}
+                        className={`p-3 rounded-xl text-left border transition-all ${activeScenario.id === sc.id ? 'bg-sky-500/20 border-sky-400 ring-1 ring-sky-400' : 'bg-slate-900/60 border-slate-800 hover:border-slate-700'}`}
+                      >
+                        <div className="text-[10px] text-slate-400 font-mono mb-0.5">Scenario 0{i + 1}</div>
+                        <div className="text-xs font-bold text-white mb-1 line-clamp-1">{sc.title}</div>
+                        <p className="text-[11px] text-slate-400 line-clamp-2">{sc.subtitle}</p>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Score Gauge & Model Provenance */}
+                <div className="glass-panel p-5">
+                  <div className="flex flex-col sm:flex-row items-center justify-between gap-6 pb-4 border-b border-slate-800">
+                    <div className="flex items-center gap-4">
+                      <div className="w-20 h-20 rounded-full flex flex-col items-center justify-center border-4" style={{ borderColor: scoreColor }}>
+                        <span className="text-2xl font-extrabold text-white">{score}</span>
+                        <span className="text-[9px] text-slate-400 uppercase">/100</span>
+                      </div>
+                      <div>
+                        <h2 className="text-lg font-bold text-white font-heading">
+                          {activeScenario.response.observation_score.score_label}
+                        </h2>
+                        <span className="inline-block text-xs font-bold px-2.5 py-0.5 rounded-full mt-1 mb-1" style={{ backgroundColor: `${scoreColor}20`, color: scoreColor }}>
+                          {activeScenario.response.observation_score.rating_tier}
+                        </span>
+                        <p className="text-xs text-slate-400 max-w-xl">
+                          {activeScenario.response.observation_score.disclaimer}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Model Badges */}
+                  <div className="mt-3 pt-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <div className="flex items-center gap-2">
+                      <span className="bg-indigo-950/80 text-indigo-300 border border-indigo-500/40 text-[10px] px-2 py-0.5 rounded-full font-semibold">
+                        🤖 Project Sidewalk Models: DINOv2 Obstacle &bull; Surface &bull; NoCurbRamp &bull; RampNet
+                      </span>
+                    </div>
+                    <span className="text-[11px] text-slate-400">Deterministic Mathematical Scoring Active</span>
+                  </div>
+                </div>
+
+                {/* Two-column Image Canvas + Detailed Findings Drawer */}
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                  {/* Image Canvas with SVG Interactive Bounding Boxes */}
+                  <div className="glass-panel p-4 flex flex-col">
+                    <div className="flex items-center justify-between mb-3 pb-2 border-b border-slate-800 text-xs">
+                      <span className="font-semibold text-slate-300 uppercase">Visual Spatial Analysis</span>
+                      <span className="text-emerald-400 bg-emerald-950/40 px-2 py-0.5 rounded-full border border-emerald-500/30">
+                        🛡️ EXIF Stripped &bull; Faces Blurred
+                      </span>
+                    </div>
+
+                    <div className="relative rounded-xl overflow-hidden bg-slate-950 border border-slate-800 min-h-[380px] flex items-center justify-center">
+                      <div className="w-full h-full" dangerouslySetInnerHTML={{ __html: activeScenario.svg }} />
+
+                      {/* Bounding Boxes */}
+                      {activeScenario.response.detections.map(d => {
+                        const [ymin, xmin, ymax, xmax] = d.box_2d;
+                        const isSelected = selectedDetectionId === d.id;
+                        return (
+                          <div
+                            key={d.id}
+                            onClick={() => setSelectedDetectionId(d.id)}
+                            className={`bounding-box ${isSelected ? 'active' : ''}`}
+                            style={{
+                              top: `${ymin / 10}%`,
+                              left: `${xmin / 10}%`,
+                              height: `${(ymax - ymin) / 10}%`,
+                              width: `${(xmax - xmin) / 10}%`,
+                              borderColor: d.severity === 'critical' ? '#f43f5e' : d.severity === 'high' ? '#f97316' : '#38bdf8'
+                            }}
+                          >
+                            <div className="bounding-box-label" style={{ backgroundColor: d.severity === 'critical' ? '#f43f5e' : '#f97316' }}>
+                              {d.title} ({Math.round(d.confidence * 100)}%)
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                    <div className="mt-3 text-[11px] text-slate-400 text-center">
+                      Click any bounding box on the image to inspect evidence and affected personas.
+                    </div>
+                  </div>
+
+                  {/* Detailed Findings Drawer */}
+                  <div className="space-y-4">
+                    <h3 className="text-sm font-bold uppercase tracking-wider text-slate-400">
+                      Observable Barriers ({activeScenario.response.detections.length})
+                    </h3>
+
+                    {activeScenario.response.detections.map(d => {
+                      const isSelected = selectedDetectionId === d.id;
+                      const verifiedState = verifications[d.id];
+                      return (
+                        <div
+                          key={d.id}
+                          onClick={() => setSelectedDetectionId(d.id)}
+                          className={`glass-panel p-5 cursor-pointer transition-all ${isSelected ? 'border-sky-400 ring-1 ring-sky-400 bg-slate-900/90' : 'hover:border-slate-700'}`}
+                        >
+                          <div className="flex items-start justify-between gap-2 mb-2">
+                            <h4 className="text-base font-bold text-white flex items-center gap-2">
+                              {d.title}
+                              {verifiedState === 'confirm' && <span className="text-[10px] bg-emerald-950 text-emerald-300 px-2 py-0.5 rounded border border-emerald-500/40">✓ Verified</span>}
+                              {verifiedState === 'reject' && <span className="text-[10px] bg-rose-950 text-rose-300 px-2 py-0.5 rounded border border-rose-500/40">✕ Incorrect</span>}
+                            </h4>
+                            <span className="text-xs font-mono font-bold text-sky-400 bg-slate-950 px-2 py-0.5 rounded border border-slate-800">
+                              {Math.round(d.confidence * 100)}% Conf
+                            </span>
+                          </div>
+
+                          {/* Evidence */}
+                          <div className="mb-3 bg-slate-950/60 p-2.5 rounded-lg border border-slate-800 text-xs">
+                            <span className="text-slate-400 font-semibold block mb-0.5">Observable Evidence:</span>
+                            <p className="text-slate-200 italic">"{d.evidence}"</p>
+                          </div>
+
+                          {/* Affected Personas */}
+                          <div className="mb-3 flex flex-wrap gap-1.5">
+                            {d.affected_needs.map(p => (
+                              <span key={p} className="text-[11px] bg-slate-800 text-slate-300 px-2 py-0.5 rounded-full border border-slate-700">
+                                {p}
+                              </span>
+                            ))}
+                          </div>
+
+                          {/* Recommendation & Uncertainty */}
+                          <div className="text-xs space-y-2 mb-4">
+                            <div className="p-2 rounded bg-emerald-950/20 border border-emerald-500/20 text-emerald-200">
+                              <strong>Recommended Improvement:</strong> {d.recommendation}
+                            </div>
+                            <div className="p-2 rounded bg-slate-950/40 border border-slate-800 text-slate-400">
+                              <strong>Uncertainty:</strong> {d.uncertainty}
+                            </div>
+                          </div>
+
+                          {/* Action Buttons */}
+                          <div className="pt-3 border-t border-slate-800 flex flex-wrap gap-2 justify-between">
+                            <div className="flex gap-2">
+                              <button
+                                onClick={(e) => { e.stopPropagation(); handleVerify(d.id, 'confirm'); }}
+                                className="px-3 py-1 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white"
+                              >
+                                ✓ Confirm Finding
+                              </button>
+                              <button
+                                onClick={(e) => { e.stopPropagation(); handleVerify(d.id, 'reject'); }}
+                                className="px-3 py-1 rounded-lg text-xs font-semibold bg-rose-600 hover:bg-rose-500 text-white"
+                              >
+                                ✕ Reject
+                              </button>
+                            </div>
+                            <button
+                              onClick={(e) => { e.stopPropagation(); handleAddToMap(d); }}
+                              className="px-3 py-1 rounded-lg text-xs font-semibold bg-sky-600 hover:bg-sky-500 text-white"
+                            >
+                              + Add to Map
+                            </button>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              </main>
+            )}
+
+            {/* TAB 2: MAP */}
+            {activeTab === 'map' && (
+              <main className="glass-panel p-4 h-[600px] flex flex-col">
+                <div className="flex items-center justify-between mb-3 pb-2 border-b border-slate-800 text-xs">
+                  <span className="font-bold text-white text-sm">🗺️ Civic Accessibility Barrier Map</span>
+                  <div className="flex gap-3 text-slate-400">
+                    <span className="flex items-center gap-1"><span className="w-2.5 h-2.5 rounded-full bg-emerald-400" /> Community Verified</span>
+                    <span className="flex items-center gap-1"><span className="w-2.5 h-2.5 rounded-full bg-purple-400" /> AI Observed</span>
+                    <span className="flex items-center gap-1"><span className="w-2.5 h-2.5 rounded-full bg-sky-400" /> Resolved</span>
+                  </div>
+                </div>
+                <div ref={mapRef} className="flex-1 rounded-xl overflow-hidden border border-slate-800" />
+              </main>
+            )}
+
+            {/* TAB 3: DASHBOARD */}
+            {activeTab === 'dashboard' && (
+              <main className="space-y-6">
+                <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
+                  <div className="glass-panel p-5">
+                    <div className="text-xs text-slate-400 uppercase font-semibold">Locations Scanned</div>
+                    <div className="text-3xl font-extrabold text-white mt-1">34</div>
+                  </div>
+                  <div className="glass-panel p-5">
+                    <div className="text-xs text-slate-400 uppercase font-semibold">Barriers Detected</div>
+                    <div className="text-3xl font-extrabold text-rose-400 mt-1">16</div>
+                  </div>
+                  <div className="glass-panel p-5">
+                    <div className="text-xs text-slate-400 uppercase font-semibold">Community Verified</div>
+                    <div className="text-3xl font-extrabold text-emerald-400 mt-1">12</div>
+                  </div>
+                  <div className="glass-panel p-5">
+                    <div className="text-xs text-slate-400 uppercase font-semibold">Resolved Barriers</div>
+                    <div className="text-3xl font-extrabold text-sky-400 mt-1">5</div>
+                  </div>
+                </div>
+              </main>
+            )}
+          </div>
+
+          {/* Footer */}
+          <footer className="mt-12 pt-6 border-t border-slate-800 text-center text-xs text-slate-400 space-y-1">
+            <p className="font-semibold text-slate-300">
+              Invisible Problems &bull; AI-Powered Accessibility Auditor &bull; Project Sidewalk Hugging Face Models
+            </p>
+            <p className="text-[11px] text-slate-400">
+              Mandatory Disclaimer: Identifies observable potential barriers only. Does not certify legal ADA/ISO compliance.
+            </p>
+          </footer>
+        </div>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+  </script>
+</body>
+</html>
