@@ -16,113 +16,131 @@ import sys
 import time
 import shutil
 import signal
+import socket
 import subprocess
 import webbrowser
 from pathlib import Path
+
+# Fix Windows console UTF-8 encoding and ANSI colors
+if sys.platform == "win32":
+    os.system("")  # Enable VT100 ANSI sequences
+    if hasattr(sys.stdout, "reconfigure"):
+        try:
+            sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+            sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+        except Exception:
+            pass
 
 ROOT_DIR = Path(__file__).resolve().parent
 BACKEND_DIR = ROOT_DIR / "backend"
 FRONTEND_DIR = ROOT_DIR / "frontend"
 
 
-def find_executable(name, extra_paths=None):
-    """Find executable in PATH or known fallback locations."""
-    exe = shutil.which(name)
-    if exe:
-        return exe
+def enrich_system_path():
+    """Add standard Node.js, Git, and Python directories to PATH."""
+    standard_paths = [
+        r"C:\Program Files\nodejs",
+        r"C:\Program Files (x86)\nodejs",
+        r"C:\Program Files\Git\cmd",
+        r"C:\Program Files\Git\bin",
+        os.path.expandvars(r"%LOCALAPPDATA%\Programs\Python\Python314"),
+        os.path.expandvars(r"%LOCALAPPDATA%\Programs\Python\Python314\Scripts"),
+        os.path.expandvars(r"%LOCALAPPDATA%\Programs\Python\Python313"),
+        os.path.expandvars(r"%LOCALAPPDATA%\Programs\Python\Python313\Scripts"),
+        os.path.expandvars(r"%LOCALAPPDATA%\Programs\Python\Python312"),
+        os.path.expandvars(r"%LOCALAPPDATA%\Programs\Python\Python311"),
+    ]
+    existing = os.environ.get("PATH", "")
+    valid_paths = [p for p in standard_paths if os.path.exists(p)]
     
+    new_path = ";".join(valid_paths) + (";" + existing if existing else "")
+    os.environ["PATH"] = new_path
+    return os.environ.copy()
+
+
+def find_executable(name, extra_paths=None):
+    """Find executable with proper Windows extension precedence (.cmd/.exe before extensionless scripts)."""
+    if sys.platform == "win32":
+        for ext in [".cmd", ".exe", ".bat"]:
+            exe = shutil.which(name + ext)
+            if exe:
+                return exe
+
+    exe = shutil.which(name)
+    if exe and not (sys.platform == "win32" and not Path(exe).suffix):
+        return exe
+
     if extra_paths:
         for p in extra_paths:
-            candidate = Path(p) / name
-            if candidate.exists():
-                return str(candidate)
-            # Check with .cmd / .exe on Windows
             if sys.platform == "win32":
-                for ext in [".exe", ".cmd", ".bat"]:
-                    cand_ext = Path(p) / f"{name}{ext}"
-                    if cand_ext.exists():
-                        return str(cand_ext)
+                for ext in [".cmd", ".exe", ".bat"]:
+                    cand = Path(p) / f"{name}{ext}"
+                    if cand.exists():
+                        return str(cand)
+            cand = Path(p) / name
+            if cand.exists():
+                return str(cand)
     return None
-
-
-def get_environment():
-    """Build environment with standard paths included."""
-    env = os.environ.copy()
-    if sys.platform == "win32":
-        standard_paths = [
-            r"C:\Program Files\nodejs",
-            r"C:\Program Files (x86)\nodejs",
-            r"C:\Program Files\Git\cmd",
-            os.path.expandvars(r"%LOCALAPPDATA%\Programs\Python\Python314"),
-            os.path.expandvars(r"%LOCALAPPDATA%\Programs\Python\Python313"),
-            os.path.expandvars(r"%LOCALAPPDATA%\Programs\Python\Python312"),
-            os.path.expandvars(r"%LOCALAPPDATA%\Programs\Python\Python311"),
-        ]
-        existing_path = env.get("PATH", "")
-        new_path_parts = [p for p in standard_paths if os.path.exists(p)]
-        env["PATH"] = ";".join(new_path_parts) + (";" + existing_path if existing_path else "")
-    return env
 
 
 def check_and_install_deps(python_exe, npm_exe, env):
     """Ensure essential dependencies are installed."""
     print("=" * 65)
-    print(" ♿  Invisible Problems — AI-Powered Accessibility Auditor")
+    print(" [Accessibility Auditor] Invisible Problems -- AI Platform")
     print("=" * 65)
-    print("🔍 [1/3] Verifying environment & dependencies...")
+    print("[1/3] Verifying environment & dependencies...")
 
     # Check python packages
     req_file = BACKEND_DIR / "requirements.txt"
     if req_file.exists():
-        print("📦 Checking backend requirements...")
         try:
             import fastapi  # noqa
             import uvicorn  # noqa
             import PIL      # noqa
-            print("   ✅ Backend dependencies already installed.")
+            print("  -> Backend dependencies ready.")
         except ImportError:
-            print("   ⏳ Installing backend dependencies via pip...")
+            print("  -> Installing backend dependencies via pip...")
             subprocess.run([python_exe, "-m", "pip", "install", "-r", str(req_file)], check=True, env=env)
-            print("   ✅ Backend dependencies installed.")
+            print("  -> Backend dependencies installed.")
 
     # Check frontend node_modules
     frontend_nm = FRONTEND_DIR / "node_modules"
     if not frontend_nm.exists():
-        print("📦 Installing frontend dependencies via npm...")
-        subprocess.run([npm_exe, "install"], cwd=str(FRONTEND_DIR), check=True, env=env)
-        print("   ✅ Frontend dependencies installed.")
+        print("  -> Installing frontend dependencies via npm...")
+        subprocess.run([npm_exe, "install"], cwd=str(FRONTEND_DIR), check=True, env=env, shell=(sys.platform == "win32"))
+        print("  -> Frontend dependencies installed.")
     else:
-        print("   ✅ Frontend node_modules detected.")
+        print("  -> Frontend dependencies ready.")
 
 
 def main():
-    env = get_environment()
-    
+    env = enrich_system_path()
+
     # Locate Python
     python_exe = sys.executable
     if not python_exe:
         python_exe = find_executable("py") or find_executable("python")
     if not python_exe:
-        print("❌ Error: Python not found.")
+        print("[ERROR] Python was not found on your system.")
         sys.exit(1)
 
     # Locate Node & NPM
     node_extra_paths = [r"C:\Program Files\nodejs", r"C:\Program Files (x86)\nodejs"]
     npm_exe = find_executable("npm", extra_paths=node_extra_paths)
     if not npm_exe:
-        print("❌ Error: Node.js / npm not found. Please install Node.js.")
+        print("[ERROR] Node.js / npm was not found. Please install Node.js.")
         sys.exit(1)
 
     # Verify and install dependencies if needed
     try:
         check_and_install_deps(python_exe, npm_exe, env)
     except Exception as e:
-        print(f"⚠️  Warning during dependency check: {e}")
+        print(f"[WARN] Dependency check notice: {e}")
 
     processes = []
 
     def shutdown(signum=None, frame=None):
-        print("\n\n🛑 Shutting down servers gracefully...")
+        print("\n\n[INFO] Shutting down servers gracefully...")
         for p in processes:
             try:
                 if sys.platform == "win32":
@@ -131,56 +149,58 @@ def main():
                     p.terminate()
             except Exception:
                 pass
-        print("👋 All services stopped.")
+        print("[INFO] All services stopped cleanly.")
         sys.exit(0)
 
     signal.signal(signal.SIGINT, shutdown)
     if hasattr(signal, "SIGTERM"):
         signal.signal(signal.SIGTERM, shutdown)
 
-    print("\n🚀 [2/3] Launching servers...")
-    
+    print("\n[2/3] Launching servers...")
+
     # Start Backend
-    print("   🌐 Starting FastAPI Backend on http://localhost:8000 ...")
+    print("   -> Starting FastAPI Backend on http://localhost:8000 ...")
+    backend_cmd = [python_exe, "-m", "uvicorn", "app.main:app", "--reload", "--host", "0.0.0.0", "--port", "8000"]
     backend_proc = subprocess.Popen(
-        [python_exe, "-m", "uvicorn", "app.main:app", "--reload", "--host", "0.0.0.0", "--port", "8000"],
+        backend_cmd,
         cwd=str(BACKEND_DIR),
         env=env
     )
     processes.append(backend_proc)
 
     # Start Frontend
-    print("   ⚡ Starting Vite React Frontend on http://localhost:5173 ...")
+    print("   -> Starting Vite React Frontend on http://localhost:3000 ...")
+    frontend_cmd = [npm_exe, "run", "dev", "--", "--host"]
     frontend_proc = subprocess.Popen(
-        [npm_exe, "run", "dev", "--", "--host"],
+        frontend_cmd,
         cwd=str(FRONTEND_DIR),
-        env=env
+        env=env,
+        shell=(sys.platform == "win32")
     )
     processes.append(frontend_proc)
 
-    print("\n✨ [3/3] Ready!")
+    print("\n[3/3] Application is running!")
     print("=" * 65)
-    print("   📍 Frontend Dashboard:   http://localhost:5173")
-    print("   📍 Backend API:          http://localhost:8000")
-    print("   📍 Interactive API Docs: http://localhost:8000/api/docs")
-    print("   📍 Standalone Demo File: file://" + str(ROOT_DIR / "index.html").replace("\\", "/"))
+    print("   Frontend Dashboard:   http://localhost:3000")
+    print("   Backend API:          http://localhost:8000")
+    print("   Interactive API Docs: http://localhost:8000/api/docs")
+    print("   Offline Demo File:    file://" + str(ROOT_DIR / "index.html").replace("\\", "/"))
     print("=" * 65)
-    print("💡 Press Ctrl+C at any time to stop all servers.\n")
+    print("Press Ctrl+C at any time to stop all servers.\n")
 
-    # Give the dev servers a brief moment to bind then open browser
-    time.sleep(1.8)
+    # Wait for server readiness then open browser
+    time.sleep(2.0)
     try:
-        webbrowser.open("http://localhost:5173")
+        webbrowser.open("http://localhost:3000")
     except Exception:
         pass
 
     try:
         while True:
             time.sleep(0.5)
-            # Check if any process exited unexpectedly
             for p in processes:
                 if p.poll() is not None:
-                    print(f"⚠️ Process {p.pid} exited with code {p.returncode}.")
+                    print(f"[WARN] Process {p.pid} exited with code {p.returncode}.")
                     shutdown()
     except KeyboardInterrupt:
         shutdown()
