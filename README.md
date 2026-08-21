@@ -171,13 +171,39 @@ $$\text{Penalty}_i = \text{BaseSeverityWeight}(\text{severity}_i) \times \text{C
 
 ## 🚀 Getting Started
 
-### Prerequisites:
+### ⚡ One-Command Instant Launch (Recommended)
+
+Run everything (Backend + Frontend + Auto-Browser) with a single command:
+
+```bash
+# Using Python (Cross-platform)
+py run.py
+# or
+python run.py
+```
+
+**Or on Windows:**
+- Double-click **`start.bat`** (or type `start.bat` in terminal)
+- Or run **`.\start.ps1`** in PowerShell
+
+This unified launcher automatically:
+1. Detects Python, Node.js, and npm.
+2. Verifies & installs any missing dependencies.
+3. Starts the FastAPI backend on `http://localhost:8000`.
+4. Starts the Vite React frontend on `http://localhost:5173`.
+5. Automatically opens the application in your default browser.
+
+---
+
+### Manual Startup (Step-by-Step)
+
+#### Prerequisites:
 - **Python 3.10+** (Python 3.14 supported)
 - **Node.js 18+** & **npm**
 
 ---
 
-### Step 1: Start the Backend Server
+#### Step 1: Start the Backend Server
 
 ```bash
 # Navigate to backend
@@ -194,7 +220,7 @@ py -m uvicorn app.main:app --reload --port 8000
 
 ---
 
-### Step 2: Start the Frontend Application
+#### Step 2: Start the Frontend Application
 
 ```bash
 # In a new terminal, navigate to frontend
@@ -206,7 +232,7 @@ npm install
 # Start Vite dev server
 npm run dev
 ```
-- **Web App**: `http://localhost:3000`
+- **Web App**: `http://localhost:5173`
 
 ---
 
