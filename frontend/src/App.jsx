@@ -8,10 +8,11 @@ import { Dashboard } from './components/Dashboard';
 import { DemoSelector } from './components/DemoSelector';
 import { PrivacyModal } from './components/PrivacyModal';
 import { ExportReport } from './components/ExportReport';
+import { MagicBento } from './components/ui/MagicBento';
 import { RandomLetterSwap } from './components/ui/random-letter-swap';
 import { api } from './services/api';
 import { FALLBACK_DEMO_SCENARIOS, FALLBACK_MAP_ISSUES, FALLBACK_DASHBOARD_STATS } from './services/fallbackData';
-import { Sparkles, Layers, ArrowRight, ShieldCheck, AlertOctagon, CheckCircle2 } from 'lucide-react';
+import { Sparkles, Layers, ArrowRight, ShieldCheck, Cpu, CheckCircle2 } from 'lucide-react';
 
 export function App() {
   const [activeTab, setActiveTab] = useState('audit'); // 'audit', 'audit-detail', 'map', 'dashboard'
@@ -152,7 +153,7 @@ export function App() {
         <div className="absolute top-[50%] right-[35%] w-80 h-80 rounded-full bg-purple-500/[0.07] blur-[90px] animate-float" style={{ animationDelay: '-6s' }} />
       </div>
 
-      {/* Navigation Header (Matching Screenshot Pill Design with RandomLetterSwap) */}
+      {/* Navigation Header (Matches Screenshot Pill Design with RandomLetterSwap) */}
       <Navbar
         activeTab={activeTab}
         setActiveTab={setActiveTab}
@@ -207,7 +208,7 @@ export function App() {
             {analysisData && <ScoreGauge observationScore={analysisData.observation_score} />}
 
             {/* 4. Action Banner / Button to Navigate to Detailed Inspection */}
-            <div className="glass-panel p-6 sm:p-7 shadow-2xl relative overflow-hidden group border-sky-400/30 bg-gradient-to-r from-slate-900/90 via-sky-950/30 to-indigo-950/40 hover:border-sky-400/50 transition-all duration-300">
+            <div className="glass-panel p-6 sm:p-7 shadow-2xl relative overflow-hidden group border-sky-400/40 bg-gradient-to-r from-slate-900/90 via-sky-950/30 to-indigo-950/40 hover:border-sky-400/60 transition-all duration-300">
               <div className="flex flex-col md:flex-row items-center justify-between gap-6">
                 <div className="flex items-start gap-4">
                   <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-sky-500/20 to-indigo-500/20 border border-sky-400/40 flex items-center justify-center shrink-0 backdrop-blur-xl group-hover:scale-105 transition-transform">
@@ -230,7 +231,7 @@ export function App() {
 
                 <button
                   onClick={() => setActiveTab('audit-detail')}
-                  className="btn btn-primary text-sm py-3.5 px-6 rounded-2xl flex items-center gap-3 shrink-0 shadow-xl shadow-sky-500/30 hover:scale-105 transition-transform"
+                  className="btn btn-primary text-sm py-3.5 px-6 rounded-2xl flex items-center gap-3 shrink-0 shadow-xl shadow-sky-500/30 hover:scale-105 transition-transform cursor-pointer"
                 >
                   <RandomLetterSwap
                     label={`Inspect Spatial Scene & Findings (${barrierCount})`}
@@ -240,6 +241,33 @@ export function App() {
                   <ArrowRight className="w-4 h-4" />
                 </button>
               </div>
+            </div>
+
+            {/* 5. Magic Bento Interactive Component */}
+            <div className="pt-2">
+              <div className="flex items-center justify-between mb-4 px-1">
+                <div className="flex items-center gap-2">
+                  <Cpu className="w-4 h-4 text-sky-400" />
+                  <h3 className="text-xs font-extrabold uppercase tracking-widest text-slate-400 font-heading">
+                    AI Architectural Pillars &amp; Core Guardrails
+                  </h3>
+                </div>
+                <span className="text-[10px] font-mono text-slate-500 hidden sm:inline">
+                  Interactive 3D Bento Grid with GSAP Spotlight &amp; Star Particles
+                </span>
+              </div>
+              
+              <MagicBento
+                enableStars={true}
+                enableSpotlight={true}
+                enableBorderGlow={true}
+                enableTilt={true}
+                enableMagnetism={true}
+                clickEffect={true}
+                spotlightRadius={280}
+                particleCount={14}
+                glowColor="56, 189, 248"
+              />
             </div>
           </main>
         )}
