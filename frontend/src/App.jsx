@@ -9,6 +9,7 @@ import { DemoSelector } from './components/DemoSelector';
 import { PrivacyModal } from './components/PrivacyModal';
 import { ExportReport } from './components/ExportReport';
 import { MagicBento } from './components/ui/MagicBento';
+import { Beams } from './components/ui/Beams';
 import { RandomLetterSwap } from './components/ui/random-letter-swap';
 import { api } from './services/api';
 import { FALLBACK_DEMO_SCENARIOS, FALLBACK_MAP_ISSUES, FALLBACK_DASHBOARD_STATS } from './services/fallbackData';
@@ -145,12 +146,26 @@ export function App() {
   const barrierCount = analysisData?.detections?.length || 0;
 
   return (
-    <div className="min-h-screen flex flex-col relative selection:bg-sky-500 selection:text-white">
-      {/* Dynamic Ambient Background Light Orbs */}
+    <div className="min-h-screen flex flex-col relative selection:bg-cyan-500 selection:text-slate-950">
+      {/* ─── 3D Beams Background Layer (React Bits) ─── */}
+      <div className="fixed inset-0 w-full h-full pointer-events-none z-0 overflow-hidden opacity-80">
+        <Beams
+          beamWidth={2.2}
+          beamHeight={16}
+          beamNumber={14}
+          lightColor="#00f3ff"
+          speed={1.8}
+          noiseIntensity={1.75}
+          scale={0.2}
+          rotation={0}
+        />
+      </div>
+
+      {/* Ambient Neon Glow Plasma Fields */}
       <div className="fixed inset-0 overflow-hidden pointer-events-none z-0">
-        <div className="absolute top-[10%] left-[15%] w-96 h-96 rounded-full bg-sky-500/10 blur-[100px] animate-float" />
-        <div className="absolute bottom-[20%] right-[10%] w-[450px] h-[450px] rounded-full bg-indigo-500/10 blur-[120px] animate-float" style={{ animationDelay: '-3s' }} />
-        <div className="absolute top-[50%] right-[35%] w-80 h-80 rounded-full bg-purple-500/[0.07] blur-[90px] animate-float" style={{ animationDelay: '-6s' }} />
+        <div className="absolute top-[10%] left-[15%] w-96 h-96 rounded-full bg-cyan-500/10 blur-[110px] animate-float" />
+        <div className="absolute bottom-[20%] right-[10%] w-[450px] h-[450px] rounded-full bg-purple-500/10 blur-[130px] animate-float" style={{ animationDelay: '-3s' }} />
+        <div className="absolute top-[50%] right-[35%] w-80 h-80 rounded-full bg-pink-500/[0.07] blur-[95px] animate-float" style={{ animationDelay: '-6s' }} />
       </div>
 
       {/* Navigation Header (Matches Screenshot Pill Design with RandomLetterSwap) */}
