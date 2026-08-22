@@ -131,27 +131,27 @@ export function ScoreGauge({ observationScore }) {
       </div>
 
       {/* ─── Category Sub-Scores (Neon Glass Chips) ─── */}
-      <div className="mt-7 pt-6 border-t border-white/[0.08]">
-        <h4 className="text-[11px] font-extrabold text-cyan-300 uppercase tracking-widest mb-4 flex items-center gap-2">
+      <div className="mt-8 pt-7 border-t border-white/[0.08]">
+        <h4 className="text-[11px] font-extrabold text-cyan-300 uppercase tracking-widest mb-4.5 flex items-center gap-2">
           <span className="w-2 h-2 rounded-full bg-cyan-400 shadow-[0_0_8px_#00f3ff]" />
           Domain Breakdown
         </h4>
-        <div className="grid grid-cols-2 lg:grid-cols-3 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 sm:gap-4">
           {category_scores.map((cat) => {
             const catColor = getScoreColor(cat.score);
             return (
               <div
                 key={cat.category_id}
-                className="flex items-center justify-between p-4 rounded-2xl bg-slate-950/60 border border-white/[0.08] hover:border-cyan-400/40 hover:bg-slate-900/80 hover:shadow-[0_0_20px_rgba(0,243,255,0.2)] backdrop-blur-xl transition-all duration-300"
+                className="flex items-center justify-between p-4.5 sm:p-5 rounded-2xl bg-slate-950/60 border border-white/[0.08] hover:border-cyan-400/40 hover:bg-slate-900/80 hover:shadow-[0_0_20px_rgba(0,243,255,0.2)] backdrop-blur-xl transition-all duration-300"
               >
                 <div>
-                  <div className="text-xs font-bold text-slate-200">{cat.category_name}</div>
-                  <div className="text-[10px] text-slate-400 mt-0.5 font-medium">
+                  <div className="text-xs sm:text-sm font-bold text-slate-200">{cat.category_name}</div>
+                  <div className="text-[11px] text-slate-400 mt-1 font-medium">
                     {cat.issues_found === 0 ? 'Clear' : `${cat.issues_found} barrier(s)`}
                   </div>
                 </div>
-                <div className="text-right">
-                  <span className="text-base font-extrabold font-mono" style={{ color: catColor, textShadow: `0 0 10px ${catColor}60` }}>
+                <div className="text-right pl-3">
+                  <span className="text-base sm:text-lg font-extrabold font-mono" style={{ color: catColor, textShadow: `0 0 10px ${catColor}60` }}>
                     {cat.score}
                   </span>
                   <span className="text-[10px] text-slate-500 ml-0.5">/100</span>

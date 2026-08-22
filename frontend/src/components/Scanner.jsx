@@ -80,15 +80,15 @@ export function Scanner({
   ];
 
   return (
-    <div className="glass-panel p-6 animate-fade-in shadow-2xl border-cyan-500/30">
+    <div className="glass-panel p-6 sm:p-7.5 animate-fade-in shadow-2xl border-cyan-500/30">
       {/* Mode Tabs */}
-      <div className="flex items-center justify-between gap-3 mb-5">
-        <div className="flex items-center gap-1.5 bg-slate-950/70 p-1.5 rounded-2xl border border-cyan-500/20 backdrop-blur-xl shadow-inner">
+      <div className="flex items-center justify-between gap-4 mb-6">
+        <div className="flex items-center gap-2 bg-slate-950/70 p-2 rounded-2xl border border-cyan-500/20 backdrop-blur-xl shadow-inner">
           {modes.map(({ id, label, icon: Icon, action }) => (
             <button
               key={id}
               onClick={() => { stopCamera(); setMode(id); action?.(); }}
-              className={`flex items-center gap-2 text-xs font-bold py-2 px-4 rounded-xl transition-all duration-300 ${
+              className={`flex items-center gap-2 text-xs font-bold py-2.5 px-4.5 rounded-xl transition-all duration-300 ${
                 mode === id
                   ? 'bg-gradient-to-r from-cyan-500 to-blue-600 text-slate-950 shadow-[0_0_20px_rgba(0,243,255,0.4)] border border-cyan-300 font-extrabold'
                   : 'text-slate-400 hover:text-white hover:bg-white/[0.06]'
@@ -101,7 +101,7 @@ export function Scanner({
         </div>
 
         <div className="flex items-center gap-2">
-          <span className="inline-flex items-center gap-1.5 text-[11px] font-extrabold text-emerald-300 bg-emerald-500/15 px-3.5 py-1.5 rounded-full border border-emerald-400/40 backdrop-blur-md shadow-[0_0_15px_rgba(0,255,136,0.2)]">
+          <span className="inline-flex items-center gap-1.5 text-[11px] font-extrabold text-emerald-300 bg-emerald-500/15 px-4 py-2 rounded-full border border-emerald-400/40 backdrop-blur-md shadow-[0_0_15px_rgba(0,255,136,0.2)]">
             <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
             Auto-Blur Active
           </span>
@@ -114,12 +114,12 @@ export function Scanner({
           <video ref={videoRef} autoPlay playsInline muted className="w-full h-full object-cover" />
           <div className="scan-line" />
 
-          <div className="absolute top-4 left-4 flex items-center gap-2.5 bg-slate-950/85 backdrop-blur-xl px-4 py-2 rounded-2xl border border-cyan-400/30 text-xs text-cyan-200 shadow-xl">
+          <div className="absolute top-5 left-5 flex items-center gap-2.5 bg-slate-950/85 backdrop-blur-xl px-4 py-2 rounded-2xl border border-cyan-400/30 text-xs text-cyan-200 shadow-xl">
             <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping" />
             Live Viewfinder &bull; EXIF Purge Ready
           </div>
 
-          <div className="absolute bottom-6 left-1/2 -translate-x-1/2 flex items-center gap-3.5">
+          <div className="absolute bottom-7 left-1/2 -translate-x-1/2 flex items-center gap-4">
             <button
               onClick={captureCameraFrame}
               disabled={isAnalyzing}
@@ -142,7 +142,7 @@ export function Scanner({
           onDragLeave={() => setDragOver(false)}
           onDrop={handleFileDrop}
           onClick={() => fileInputRef.current?.click()}
-          className={`relative rounded-3xl p-10 text-center cursor-pointer transition-all duration-300 border-2 border-dashed group backdrop-blur-2xl flex flex-col items-center justify-center ${
+          className={`relative rounded-3xl p-12 sm:p-14 text-center cursor-pointer transition-all duration-300 border-2 border-dashed group backdrop-blur-2xl flex flex-col items-center justify-center ${
             dragOver
               ? 'border-cyan-400 bg-cyan-500/20 shadow-[0_0_40px_rgba(0,243,255,0.5)] scale-[0.995]'
               : 'border-cyan-500/25 hover:border-cyan-400/60 bg-white/[0.015] hover:bg-cyan-500/[0.04] shadow-[0_0_25px_rgba(0,243,255,0.08)]'
@@ -156,19 +156,19 @@ export function Scanner({
             onChange={handleFileInputChange}
           />
 
-          {/* Compact Icon Box - Fixed Stretching Bug */}
-          <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-3xl bg-gradient-to-br from-cyan-500/20 via-indigo-500/20 to-purple-500/20 border border-cyan-400/40 flex items-center justify-center mb-4.5 group-hover:scale-110 group-hover:border-cyan-300 group-hover:shadow-[0_0_35px_rgba(0,243,255,0.5)] transition-all duration-300 backdrop-blur-xl shadow-lg shadow-cyan-950/50">
+          {/* Compact Icon Box */}
+          <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-3xl bg-gradient-to-br from-cyan-500/20 via-indigo-500/20 to-purple-500/20 border border-cyan-400/40 flex items-center justify-center mb-5 group-hover:scale-110 group-hover:border-cyan-300 group-hover:shadow-[0_0_35px_rgba(0,243,255,0.5)] transition-all duration-300 backdrop-blur-xl shadow-lg shadow-cyan-950/50">
             <ImagePlus className="w-8 h-8 sm:w-9 sm:h-9 text-cyan-300 group-hover:text-white transition-colors" />
           </div>
 
-          <h3 className="text-base sm:text-lg font-bold font-heading text-white mb-2 tracking-tight">
+          <h3 className="text-base sm:text-lg font-bold font-heading text-white mb-2.5 tracking-tight">
             Drop photo of sidewalk, entrance, ramp, or signage
           </h3>
-          <p className="text-xs text-slate-400 mb-6 max-w-md mx-auto leading-relaxed">
+          <p className="text-xs sm:text-sm text-slate-400 mb-7 max-w-lg mx-auto leading-relaxed">
             JPEG, PNG, WebP supported (max 15MB). EXIF metadata is stripped &amp; faces/plates are automatically blurred.
           </p>
 
-          <div className="inline-flex items-center gap-2.5 text-xs font-extrabold text-slate-950 bg-gradient-to-r from-cyan-400 to-sky-300 px-6 py-3 rounded-full border border-cyan-200 shadow-[0_0_20px_rgba(0,243,255,0.4)] group-hover:shadow-[0_0_30px_rgba(0,243,255,0.7)] group-hover:scale-105 transition-all duration-300">
+          <div className="inline-flex items-center gap-2.5 text-xs font-extrabold text-slate-950 bg-gradient-to-r from-cyan-400 to-sky-300 px-7 py-3.5 rounded-full border border-cyan-200 shadow-[0_0_20px_rgba(0,243,255,0.4)] group-hover:shadow-[0_0_30px_rgba(0,243,255,0.7)] group-hover:scale-105 transition-all duration-300">
             <Upload className="w-4 h-4 text-slate-950" />
             Browse File to Audit
           </div>
