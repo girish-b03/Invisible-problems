@@ -53,10 +53,10 @@ export function FindingCard({
   return (
     <div
       onClick={() => onSelect(id)}
-      className={`glass-panel p-5 transition-all duration-300 cursor-pointer animate-fade-in ${
+      className={`glass-panel p-5.5 transition-all duration-300 cursor-pointer animate-fade-in ${
         isSelected
-          ? 'border-sky-400/60 bg-sky-500/[0.08] shadow-[0_0_30px_rgba(56,189,248,0.25)] ring-2 ring-sky-400/30 scale-[1.01]'
-          : 'hover:border-white/20 hover:bg-white/[0.05] hover:scale-[1.005]'
+          ? 'border-cyan-400 bg-cyan-500/[0.1] shadow-[0_0_35px_rgba(0,243,255,0.4)] ring-2 ring-cyan-400/40 scale-[1.015]'
+          : 'border-white/[0.08] hover:border-cyan-400/40 hover:bg-slate-900/80 hover:shadow-[0_0_25px_rgba(0,243,255,0.18)] hover:scale-[1.008]'
       }`}
     >
       {/* Header */}

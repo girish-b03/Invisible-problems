@@ -46,13 +46,18 @@
 
   <style>
     :root {
-      --bg-primary: #060913;
-      --bg-secondary: #0b1120;
-      --glass-bg: rgba(13, 20, 36, 0.70);
-      --glass-border: rgba(255, 255, 255, 0.09);
-      --glass-specular: rgba(255, 255, 255, 0.22);
+      --bg-primary: #05070e;
+      --bg-secondary: #090d1a;
+      --neon-cyan: #00f3ff;
+      --neon-purple: #a855f7;
+      --neon-green: #00ff88;
+      --neon-amber: #ffaa00;
+      --neon-rose: #ff2a5f;
+      --glass-bg: rgba(9, 13, 26, 0.72);
+      --glass-border: rgba(0, 243, 255, 0.25);
+      --glass-specular: rgba(255, 255, 255, 0.32);
       --border-subtle: rgba(255, 255, 255, 0.08);
-      --border-active: rgba(56, 189, 248, 0.55);
+      --border-active: rgba(0, 243, 255, 0.7);
     }
     body {
       background-color: var(--bg-primary);
@@ -67,13 +72,13 @@
       position: fixed;
       top: -15%;
       left: -10%;
-      width: 70vw;
-      height: 70vw;
-      max-width: 900px;
-      max-height: 900px;
+      width: 75vw;
+      height: 75vw;
+      max-width: 950px;
+      max-height: 950px;
       border-radius: 50%;
-      background: radial-gradient(circle, rgba(56, 189, 248, 0.12) 0%, rgba(129, 140, 248, 0.06) 45%, transparent 70%);
-      filter: blur(80px);
+      background: radial-gradient(circle, rgba(0, 243, 255, 0.14) 0%, rgba(59, 130, 246, 0.08) 35%, transparent 70%);
+      filter: blur(90px);
       pointer-events: none;
       z-index: 0;
     }
@@ -82,13 +87,13 @@
       position: fixed;
       bottom: -20%;
       right: -10%;
-      width: 75vw;
-      height: 75vw;
-      max-width: 1000px;
-      max-height: 1000px;
+      width: 80vw;
+      height: 80vw;
+      max-width: 1050px;
+      max-height: 1050px;
       border-radius: 50%;
-      background: radial-gradient(circle, rgba(168, 85, 247, 0.10) 0%, rgba(56, 189, 248, 0.05) 50%, transparent 70%);
-      filter: blur(90px);
+      background: radial-gradient(circle, rgba(168, 85, 247, 0.13) 0%, rgba(255, 0, 127, 0.06) 40%, transparent 70%);
+      filter: blur(100px);
       pointer-events: none;
       z-index: 0;
     }
@@ -97,17 +102,19 @@
       font-family: 'Outfit', sans-serif;
     }
     .glass-panel {
-      background: linear-gradient(135deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.02) 100%), var(--glass-bg);
-      backdrop-filter: blur(28px) saturate(180%);
-      -webkit-backdrop-filter: blur(28px) saturate(180%);
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.06) 0%, rgba(255, 255, 255, 0.015) 100%), var(--glass-bg);
+      backdrop-filter: blur(28px) saturate(190%);
+      -webkit-backdrop-filter: blur(28px) saturate(190%);
       border: 1px solid var(--glass-border);
       border-top: 1px solid var(--glass-specular);
-      border-radius: 20px;
-      box-shadow: 0 16px 40px -10px rgba(0, 0, 0, 0.65), inset 0 1px 1px 0 rgba(255, 255, 255, 0.12);
+      border-radius: 24px;
+      box-shadow: 0 16px 40px -10px rgba(0, 0, 0, 0.75), 0 0 20px -6px rgba(0, 243, 255, 0.2), inset 0 1px 1px 0 rgba(255, 255, 255, 0.15);
       transition: all 0.3s ease;
     }
     .glass-panel:hover {
-      box-shadow: 0 20px 50px -10px rgba(0, 0, 0, 0.75), 0 0 25px -5px rgba(56, 189, 248, 0.25);
+      border-color: rgba(0, 243, 255, 0.6);
+      border-top: 1px solid rgba(255, 255, 255, 0.45);
+      box-shadow: 0 22px 50px -10px rgba(0, 0, 0, 0.85), 0 0 35px -2px rgba(0, 243, 255, 0.45), inset 0 1px 1px 0 rgba(255, 255, 255, 0.15);
     }
     .bounding-box {
       position: absolute;
@@ -119,29 +126,31 @@
       z-index: 10;
     }
     .bounding-box:hover, .bounding-box.active {
-      background: rgba(56, 189, 248, 0.22);
+      background: rgba(0, 243, 255, 0.25);
       border-width: 2.5px;
-      box-shadow: 0 0 25px #38bdf8;
+      box-shadow: 0 0 30px #00f3ff, inset 0 0 15px rgba(0, 243, 255, 0.4);
       z-index: 20;
     }
     .bounding-box-label {
       position: absolute;
-      top: -26px;
+      top: -28px;
       left: 0;
-      color: #000000;
+      background: rgba(5, 7, 14, 0.92);
+      color: #ffffff;
       font-size: 11px;
-      font-weight: 700;
-      padding: 3px 10px;
-      border-radius: 6px;
+      font-weight: 800;
+      padding: 4px 11px;
+      border-radius: 8px;
       white-space: nowrap;
+      border: 1px solid rgba(0, 243, 255, 0.4);
       pointer-events: none;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.8), 0 0 15px rgba(0, 243, 255, 0.3);
     }
     .scan-line {
       position: absolute;
       top: 0; left: 0; right: 0; height: 3px;
-      background: linear-gradient(90deg, transparent, #38bdf8 30%, #818cf8 70%, transparent);
-      box-shadow: 0 0 25px #38bdf8, 0 0 10px #818cf8;
+      background: linear-gradient(90deg, transparent, #00f3ff 20%, #a855f7 50%, #ff007f 80%, transparent);
+      box-shadow: 0 0 30px #00f3ff, 0 0 15px #a855f7;
       animation: scanMove 2.5s ease-in-out infinite alternate;
     }
     @keyframes scanMove {

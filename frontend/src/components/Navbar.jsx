@@ -48,24 +48,24 @@ export function Navbar({
             </div>
           </div>
 
-          {/* Navigation Pill (Matches Screenshot) */}
-          <nav className="flex items-center gap-1 bg-slate-950/60 p-1.5 rounded-2xl border border-white/[0.08] backdrop-blur-xl shadow-inner">
+          {/* Navigation Pill (Matches Screenshot with Neon Glow) */}
+          <nav className="flex items-center gap-1.5 bg-slate-950/80 p-1.5 rounded-2xl border border-cyan-500/20 backdrop-blur-2xl shadow-inner">
             {tabs.map(({ id, label, icon: Icon }) => {
               const isActive = activeTab === id || (activeTab === 'audit-detail' && id === 'audit');
               return (
                 <button
                   key={id}
                   onClick={() => setActiveTab(id)}
-                  className={`flex items-center gap-2 text-xs font-semibold py-2 px-4 rounded-xl transition-all duration-300 select-none ${
+                  className={`flex items-center gap-2 text-xs font-bold py-2.5 px-4.5 rounded-xl transition-all duration-300 select-none cursor-pointer ${
                     isActive
-                      ? 'bg-gradient-to-r from-sky-500 to-blue-600 text-white shadow-lg shadow-sky-500/30 border border-white/30 scale-[1.02]'
-                      : 'text-slate-400 hover:text-white hover:bg-white/[0.06]'
+                      ? 'bg-gradient-to-r from-cyan-400 via-sky-500 to-blue-600 text-slate-950 shadow-[0_0_25px_rgba(0,243,255,0.6)] border border-cyan-200 scale-[1.03] font-extrabold'
+                      : 'text-slate-400 hover:text-cyan-200 hover:bg-white/[0.06]'
                   }`}
                 >
-                  <Icon className={`w-3.5 h-3.5 ${isActive ? 'text-white' : 'text-slate-400'}`} />
+                  <Icon className={`w-3.5 h-3.5 ${isActive ? 'text-slate-950' : 'text-slate-400'}`} />
                   <RandomLetterSwap
                     label={label}
-                    className="hidden md:inline font-semibold tracking-wide"
+                    className="hidden md:inline tracking-wide"
                     staggerDuration={0.02}
                   />
                 </button>

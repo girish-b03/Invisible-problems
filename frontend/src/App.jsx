@@ -208,18 +208,18 @@ export function App() {
             {analysisData && <ScoreGauge observationScore={analysisData.observation_score} />}
 
             {/* 4. Action Banner / Button to Navigate to Detailed Inspection */}
-            <div className="glass-panel p-6 sm:p-7 shadow-2xl relative overflow-hidden group border-sky-400/40 bg-gradient-to-r from-slate-900/90 via-sky-950/30 to-indigo-950/40 hover:border-sky-400/60 transition-all duration-300">
+            <div className="glass-panel p-6 sm:p-7 shadow-2xl relative overflow-hidden group border-cyan-400/40 bg-gradient-to-r from-slate-950/95 via-cyan-950/25 to-indigo-950/40 hover:border-cyan-400/70 hover:shadow-[0_0_35px_rgba(0,243,255,0.3)] transition-all duration-300">
               <div className="flex flex-col md:flex-row items-center justify-between gap-6">
                 <div className="flex items-start gap-4">
-                  <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-sky-500/20 to-indigo-500/20 border border-sky-400/40 flex items-center justify-center shrink-0 backdrop-blur-xl group-hover:scale-105 transition-transform">
-                    <Layers className="w-6 h-6 text-sky-300" />
+                  <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-cyan-500/25 to-indigo-500/25 border border-cyan-400/50 flex items-center justify-center shrink-0 backdrop-blur-xl group-hover:scale-105 group-hover:shadow-[0_0_20px_rgba(0,243,255,0.5)] transition-all">
+                    <Layers className="w-6 h-6 text-cyan-300" />
                   </div>
                   <div>
                     <div className="flex items-center gap-2.5 mb-1.5">
-                      <h3 className="text-base sm:text-lg font-extrabold font-heading text-white">
+                      <h3 className="text-base sm:text-lg font-extrabold font-heading text-white tracking-tight">
                         Spatial Scene Analysis &amp; Barrier Inspection
                       </h3>
-                      <span className="text-xs font-bold font-mono text-sky-300 bg-sky-500/15 px-2.5 py-0.5 rounded-full border border-sky-400/30">
+                      <span className="text-xs font-bold font-mono text-cyan-300 bg-cyan-500/15 px-2.5 py-0.5 rounded-full border border-cyan-400/40 shadow-[0_0_12px_rgba(0,243,255,0.25)]">
                         {barrierCount} Barrier{barrierCount !== 1 ? 's' : ''} Detected
                       </span>
                     </div>
@@ -231,11 +231,11 @@ export function App() {
 
                 <button
                   onClick={() => setActiveTab('audit-detail')}
-                  className="btn btn-primary text-sm py-3.5 px-6 rounded-2xl flex items-center gap-3 shrink-0 shadow-xl shadow-sky-500/30 hover:scale-105 transition-transform cursor-pointer"
+                  className="btn btn-primary text-sm py-3.5 px-6 rounded-2xl flex items-center gap-3 shrink-0 shadow-xl shadow-cyan-500/30 hover:scale-105 transition-transform cursor-pointer"
                 >
                   <RandomLetterSwap
                     label={`Inspect Spatial Scene & Findings (${barrierCount})`}
-                    className="font-bold"
+                    className="font-bold tracking-wide"
                     staggerDuration={0.02}
                   />
                   <ArrowRight className="w-4 h-4" />
@@ -244,15 +244,15 @@ export function App() {
             </div>
 
             {/* 5. Magic Bento Interactive Component */}
-            <div className="pt-2">
+            <div className="pt-3">
               <div className="flex items-center justify-between mb-4 px-1">
                 <div className="flex items-center gap-2">
-                  <Cpu className="w-4 h-4 text-sky-400" />
-                  <h3 className="text-xs font-extrabold uppercase tracking-widest text-slate-400 font-heading">
+                  <Cpu className="w-4 h-4 text-cyan-400" />
+                  <h3 className="text-xs font-extrabold uppercase tracking-widest text-cyan-300 font-heading">
                     AI Architectural Pillars &amp; Core Guardrails
                   </h3>
                 </div>
-                <span className="text-[10px] font-mono text-slate-500 hidden sm:inline">
+                <span className="text-[10px] font-mono text-slate-400 hidden sm:inline">
                   Interactive 3D Bento Grid with GSAP Spotlight &amp; Star Particles
                 </span>
               </div>
@@ -264,9 +264,9 @@ export function App() {
                 enableTilt={true}
                 enableMagnetism={true}
                 clickEffect={true}
-                spotlightRadius={280}
+                spotlightRadius={300}
                 particleCount={14}
-                glowColor="56, 189, 248"
+                glowColor="0, 243, 255"
               />
             </div>
           </main>

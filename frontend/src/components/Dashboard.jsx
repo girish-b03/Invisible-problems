@@ -31,9 +31,9 @@ export function Dashboard({ stats }) {
       value: total_locations_scanned,
       sub: 'Public corridors & entrances',
       icon: MapPin,
-      color: 'text-sky-300',
-      bg: 'bg-sky-500/15',
-      border: 'border-sky-400/30 shadow-[0_0_20px_rgba(56,189,248,0.2)]'
+      color: 'text-cyan-300',
+      bg: 'bg-cyan-500/15',
+      border: 'border-cyan-400/40 shadow-[0_0_25px_rgba(0,243,255,0.25)]'
     },
     {
       title: 'Potential Barriers',
@@ -42,7 +42,7 @@ export function Dashboard({ stats }) {
       icon: AlertOctagon,
       color: 'text-rose-300',
       bg: 'bg-rose-500/15',
-      border: 'border-rose-400/30 shadow-[0_0_20px_rgba(244,63,94,0.2)]'
+      border: 'border-rose-400/40 shadow-[0_0_25px_rgba(255,42,95,0.25)]'
     },
     {
       title: 'Community Verified',
@@ -51,16 +51,16 @@ export function Dashboard({ stats }) {
       icon: CheckCircle,
       color: 'text-emerald-300',
       bg: 'bg-emerald-500/15',
-      border: 'border-emerald-400/30 shadow-[0_0_20px_rgba(16,185,129,0.2)]'
+      border: 'border-emerald-400/40 shadow-[0_0_25px_rgba(0,255,136,0.25)]'
     },
     {
       title: 'Barriers Resolved',
       value: resolved_count,
       sub: 'Remediated by Municipalities',
       icon: TrendingUp,
-      color: 'text-indigo-300',
-      bg: 'bg-indigo-500/15',
-      border: 'border-indigo-400/30 shadow-[0_0_20px_rgba(129,140,248,0.2)]'
+      color: 'text-purple-300',
+      bg: 'bg-purple-500/15',
+      border: 'border-purple-400/40 shadow-[0_0_25px_rgba(168,85,247,0.25)]'
     }
   ];
 

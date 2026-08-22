@@ -161,7 +161,7 @@ export function MapView({ issues = [], onVerifyIssue, onRefreshMap }) {
         {/* Map Container Element */}
         <div
           ref={mapContainerRef}
-          className="flex-1 rounded-2xl overflow-hidden border border-white/[0.08] z-10 shadow-inner"
+          className="flex-1 rounded-2xl overflow-hidden border-2 border-cyan-500/30 z-10 shadow-[0_0_30px_rgba(0,243,255,0.15)]"
         />
 
         {/* Map Legend */}
