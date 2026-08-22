@@ -46,60 +46,102 @@
 
   <style>
     :root {
-      --bg-primary: #0a0f1d;
-      --bg-secondary: #111827;
+      --bg-primary: #060913;
+      --bg-secondary: #0b1120;
+      --glass-bg: rgba(13, 20, 36, 0.70);
+      --glass-border: rgba(255, 255, 255, 0.09);
+      --glass-specular: rgba(255, 255, 255, 0.22);
       --border-subtle: rgba(255, 255, 255, 0.08);
-      --border-active: rgba(56, 189, 248, 0.4);
+      --border-active: rgba(56, 189, 248, 0.55);
     }
     body {
-      background-color: #0a0f1d;
+      background-color: var(--bg-primary);
       color: #f8fafc;
       font-family: 'Inter', sans-serif;
       min-height: 100vh;
+      overflow-x: hidden;
+      position: relative;
     }
+    body::before {
+      content: '';
+      position: fixed;
+      top: -15%;
+      left: -10%;
+      width: 70vw;
+      height: 70vw;
+      max-width: 900px;
+      max-height: 900px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(56, 189, 248, 0.12) 0%, rgba(129, 140, 248, 0.06) 45%, transparent 70%);
+      filter: blur(80px);
+      pointer-events: none;
+      z-index: 0;
+    }
+    body::after {
+      content: '';
+      position: fixed;
+      bottom: -20%;
+      right: -10%;
+      width: 75vw;
+      height: 75vw;
+      max-width: 1000px;
+      max-height: 1000px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(168, 85, 247, 0.10) 0%, rgba(56, 189, 248, 0.05) 50%, transparent 70%);
+      filter: blur(90px);
+      pointer-events: none;
+      z-index: 0;
+    }
+    #root { position: relative; z-index: 1; }
     h1, h2, h3, h4, h5, h6 {
       font-family: 'Outfit', sans-serif;
     }
     .glass-panel {
-      background: rgba(17, 24, 39, 0.75);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      border-radius: 16px;
-      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5);
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.02) 100%), var(--glass-bg);
+      backdrop-filter: blur(28px) saturate(180%);
+      -webkit-backdrop-filter: blur(28px) saturate(180%);
+      border: 1px solid var(--glass-border);
+      border-top: 1px solid var(--glass-specular);
+      border-radius: 20px;
+      box-shadow: 0 16px 40px -10px rgba(0, 0, 0, 0.65), inset 0 1px 1px 0 rgba(255, 255, 255, 0.12);
+      transition: all 0.3s ease;
+    }
+    .glass-panel:hover {
+      box-shadow: 0 20px 50px -10px rgba(0, 0, 0, 0.75), 0 0 25px -5px rgba(56, 189, 248, 0.25);
     }
     .bounding-box {
       position: absolute;
       border-width: 2px;
       border-style: solid;
-      border-radius: 6px;
+      border-radius: 8px;
       cursor: pointer;
       transition: all 0.2s ease;
       z-index: 10;
     }
     .bounding-box:hover, .bounding-box.active {
       background: rgba(56, 189, 248, 0.22);
-      border-width: 3px;
-      box-shadow: 0 0 16px #38bdf8;
+      border-width: 2.5px;
+      box-shadow: 0 0 25px #38bdf8;
       z-index: 20;
     }
     .bounding-box-label {
       position: absolute;
-      top: -24px;
+      top: -26px;
       left: 0;
       color: #000000;
       font-size: 11px;
       font-weight: 700;
-      padding: 2px 8px;
-      border-radius: 4px;
+      padding: 3px 10px;
+      border-radius: 6px;
       white-space: nowrap;
       pointer-events: none;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
     }
     .scan-line {
       position: absolute;
       top: 0; left: 0; right: 0; height: 3px;
-      background: linear-gradient(90deg, transparent, #38bdf8, transparent);
-      box-shadow: 0 0 15px #38bdf8;
+      background: linear-gradient(90deg, transparent, #38bdf8 30%, #818cf8 70%, transparent);
+      box-shadow: 0 0 25px #38bdf8, 0 0 10px #818cf8;
       animation: scanMove 2.5s ease-in-out infinite alternate;
     }
     @keyframes scanMove {

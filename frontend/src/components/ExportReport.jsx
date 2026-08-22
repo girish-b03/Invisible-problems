@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { FileText, Copy, Check, Download, X } from 'lucide-react';
+import { FileText, Copy, Check, Download, X, Sparkles } from 'lucide-react';
 
 export function ExportReport({ isOpen, onClose, analysisData }) {
   const [copied, setCopied] = useState(false);
@@ -61,41 +61,41 @@ ${detections.map((d, i) => `#### ${i + 1}. ${d.title}
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-fade-in">
-      <div className="glass-panel p-6 max-w-2xl w-full border-slate-700 shadow-2xl relative max-h-[85vh] flex flex-col">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-xl animate-fade-in">
+      <div className="glass-modal p-7 max-w-2xl w-full shadow-2xl relative max-h-[88vh] flex flex-col">
         {/* Close Button */}
         <button
           onClick={onClose}
-          className="absolute top-4 right-4 text-slate-400 hover:text-white p-1"
+          className="absolute top-5 right-5 text-slate-400 hover:text-white p-1.5 rounded-xl bg-white/[0.04] border border-white/[0.08] hover:bg-white/[0.08] transition-all backdrop-blur-md"
         >
           <X className="w-5 h-5" />
         </button>
 
         {/* Header */}
-        <div className="flex items-center gap-3 mb-4 pb-3 border-b border-slate-800">
-          <div className="w-10 h-10 rounded-xl bg-sky-500/10 border border-sky-500/30 flex items-center justify-center text-sky-400">
+        <div className="flex items-center gap-3.5 mb-4 pb-3.5 border-b border-white/[0.08]">
+          <div className="w-11 h-11 rounded-2xl bg-sky-500/15 border border-sky-400/40 flex items-center justify-center text-sky-300 shadow-md backdrop-blur-md">
             <FileText className="w-6 h-6" />
           </div>
           <div>
-            <h3 className="text-lg font-bold font-heading text-white">
+            <h3 className="text-lg sm:text-xl font-extrabold font-heading text-white tracking-tight">
               Export Audit Report
             </h3>
-            <p className="text-xs text-slate-400">
+            <p className="text-xs text-slate-400 font-medium">
               Formatted Markdown &amp; JSON with Legal Observation Disclaimers
             </p>
           </div>
         </div>
 
         {/* Content Box */}
-        <div className="flex-1 overflow-y-auto bg-slate-950 p-4 rounded-xl border border-slate-800 font-mono text-xs text-slate-300 whitespace-pre-wrap select-text mb-4">
+        <div className="flex-1 overflow-y-auto bg-slate-950/80 p-4 rounded-2xl border border-white/[0.08] font-mono text-xs text-slate-300 whitespace-pre-wrap select-text mb-4 shadow-inner">
           {markdownContent}
         </div>
 
         {/* Actions */}
-        <div className="pt-3 border-t border-slate-800 flex items-center justify-between gap-3">
+        <div className="pt-3.5 border-t border-white/[0.08] flex items-center justify-between gap-3">
           <button
             onClick={handleCopy}
-            className="btn btn-secondary text-xs py-2 px-4 rounded-lg flex items-center gap-1.5"
+            className="btn btn-secondary text-xs py-2.5 px-4 rounded-xl flex items-center gap-2"
           >
             {copied ? <Check className="w-4 h-4 text-emerald-400" /> : <Copy className="w-4 h-4" />}
             <span>{copied ? 'Copied to Clipboard' : 'Copy Markdown'}</span>
@@ -103,10 +103,10 @@ ${detections.map((d, i) => `#### ${i + 1}. ${d.title}
 
           <button
             onClick={handleDownload}
-            className="btn btn-primary text-xs py-2 px-5 rounded-lg flex items-center gap-1.5"
+            className="btn btn-primary text-xs py-2.5 px-6 rounded-xl flex items-center gap-2 shadow-lg shadow-sky-500/25"
           >
             <Download className="w-4 h-4" />
-            <span>Download .MD Report</span>
+            <span>Download .MD</span>
           </button>
         </div>
       </div>

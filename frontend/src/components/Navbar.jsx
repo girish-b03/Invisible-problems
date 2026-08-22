@@ -1,5 +1,6 @@
 import React from 'react';
 import { Eye, ShieldCheck, Sun, Trash2, Map, LayoutDashboard, Sparkles, FileText } from 'lucide-react';
+import { RandomLetterSwap } from './ui/random-letter-swap';
 
 export function Navbar({
   activeTab,
@@ -19,89 +20,113 @@ export function Navbar({
   ];
 
   return (
-    <header className="sticky top-0 z-50 mb-6">
-      {/* Frosted glass backdrop */}
-      <div className="absolute inset-0 bg-dark-900/80 backdrop-blur-xl border-b border-white/[0.06]" />
+    <header className="sticky top-0 z-50 mb-6 px-4 sm:px-6 lg:px-8 py-3.5">
+      {/* Floating Glass Container */}
+      <div className="max-w-7xl mx-auto flex items-center justify-between gap-4 p-2 rounded-2xl bg-dark-900/70 border border-white/[0.08] backdrop-blur-2xl shadow-[0_12px_36px_-10px_rgba(0,0,0,0.85)]">
+        {/* ─── Left: Brand & Navigation Pill ─── */}
+        <div className="flex items-center gap-4 sm:gap-6">
+          {/* Logo Brand */}
+          <div
+            onClick={() => setActiveTab('audit')}
+            className="flex items-center gap-3 cursor-pointer group pl-2"
+          >
+            <div className="relative">
+              <div className="absolute -inset-1 bg-gradient-to-r from-sky-500 to-indigo-500 rounded-xl blur-md opacity-40 group-hover:opacity-75 transition-opacity" />
+              <div className="relative w-9 h-9 rounded-xl bg-gradient-to-tr from-sky-500 to-indigo-600 border border-white/30 flex items-center justify-center shadow-lg backdrop-blur-xl">
+                <Eye className="w-4.5 h-4.5 text-white" />
+              </div>
+            </div>
+            <div className="hidden sm:block">
+              <div className="flex items-center gap-2">
+                <h1 className="text-sm font-extrabold font-heading text-gradient-brand tracking-tight">
+                  Invisible Problems
+                </h1>
+                <span className="text-[9px] font-bold text-sky-300 bg-sky-500/15 px-2 py-0.5 rounded-full border border-sky-400/30">
+                  AI
+                </span>
+              </div>
+            </div>
+          </div>
 
-      <div className="relative flex items-center justify-between gap-4 px-5 lg:px-8 py-3">
-        {/* ─── Brand ─── */}
-        <div className="flex items-center gap-3.5">
-          <div className="relative group">
-            <div className="absolute inset-0 bg-gradient-to-tr from-sky-500 to-indigo-500 rounded-xl blur-md opacity-50 group-hover:opacity-75 transition-opacity" />
-            <div className="relative w-10 h-10 rounded-xl bg-gradient-to-tr from-sky-500 to-indigo-600 flex items-center justify-center shadow-lg">
-              <Eye className="w-5 h-5 text-white" />
-            </div>
-          </div>
-          <div>
-            <div className="flex items-center gap-2.5">
-              <h1 className="text-lg font-bold font-heading text-gradient-brand">
-                Invisible Problems
-              </h1>
-              <span className="hidden sm:inline-flex items-center gap-1 text-[10px] font-bold text-sky-400/80 bg-sky-500/10 px-2 py-0.5 rounded-md border border-sky-500/20">
-                v1.0 MVP
-              </span>
-            </div>
-            <p className="text-[11px] text-slate-500 hidden sm:block">
-              AI-Powered Accessibility Auditor
-            </p>
-          </div>
+          {/* Navigation Pill (Matches Screenshot) */}
+          <nav className="flex items-center gap-1 bg-slate-950/60 p-1.5 rounded-2xl border border-white/[0.08] backdrop-blur-xl shadow-inner">
+            {tabs.map(({ id, label, icon: Icon }) => {
+              const isActive = activeTab === id || (activeTab === 'audit-detail' && id === 'audit');
+              return (
+                <button
+                  key={id}
+                  onClick={() => setActiveTab(id)}
+                  className={`flex items-center gap-2 text-xs font-semibold py-2 px-4 rounded-xl transition-all duration-300 select-none ${
+                    isActive
+                      ? 'bg-gradient-to-r from-sky-500 to-blue-600 text-white shadow-lg shadow-sky-500/30 border border-white/30 scale-[1.02]'
+                      : 'text-slate-400 hover:text-white hover:bg-white/[0.06]'
+                  }`}
+                >
+                  <Icon className={`w-3.5 h-3.5 ${isActive ? 'text-white' : 'text-slate-400'}`} />
+                  <RandomLetterSwap
+                    label={label}
+                    className="hidden md:inline font-semibold tracking-wide"
+                    staggerDuration={0.02}
+                  />
+                </button>
+              );
+            })}
+          </nav>
         </div>
 
-        {/* ─── Navigation Tabs ─── */}
-        <nav className="flex items-center gap-0.5 bg-white/[0.03] p-1 rounded-xl border border-white/[0.06]">
-          {tabs.map(({ id, label, icon: Icon }) => (
-            <button
-              key={id}
-              onClick={() => setActiveTab(id)}
-              className={`flex items-center gap-2 text-xs font-semibold py-2 px-4 rounded-lg transition-all duration-200 ${
-                activeTab === id
-                  ? 'bg-gradient-to-r from-sky-600 to-sky-500 text-white shadow-lg shadow-sky-500/25'
-                  : 'text-slate-400 hover:text-slate-200 hover:bg-white/[0.04]'
-              }`}
-            >
-              <Icon className="w-4 h-4" />
-              <span className="hidden md:inline">{label}</span>
-            </button>
-          ))}
-        </nav>
-
-        {/* ─── Utility Actions ─── */}
-        <div className="flex items-center gap-1.5">
+        {/* ─── Right: Utility Buttons (Matches Screenshot) ─── */}
+        <div className="flex items-center gap-2 pr-1">
+          {/* Contrast Button */}
           <button
             onClick={() => setHighContrast(!highContrast)}
             title="Toggle High Contrast"
-            className={`flex items-center gap-1.5 text-xs font-medium py-2 px-3 rounded-lg transition-all border ${
+            className={`flex items-center gap-2 text-xs font-semibold py-2 px-3.5 rounded-xl transition-all border backdrop-blur-md ${
               highContrast
-                ? 'bg-amber-400/15 text-amber-300 border-amber-500/30'
-                : 'text-slate-400 hover:text-slate-200 bg-white/[0.03] border-white/[0.06] hover:border-white/[0.1]'
+                ? 'bg-amber-400/20 text-amber-300 border-amber-400/50 shadow-md shadow-amber-400/20'
+                : 'text-slate-300 hover:text-white bg-white/[0.04] border-white/[0.08] hover:bg-white/[0.08] hover:border-white/20'
             }`}
           >
-            <Sun className="w-3.5 h-3.5" />
-            <span className="hidden lg:inline">{highContrast ? 'ON' : 'Contrast'}</span>
+            <Sun className="w-3.5 h-3.5 text-slate-300" />
+            <RandomLetterSwap
+              label={highContrast ? 'Contrast ON' : 'Contrast'}
+              className="hidden lg:inline"
+              staggerDuration={0.02}
+            />
           </button>
 
+          {/* Privacy Button */}
           <button
             onClick={onOpenPrivacy}
-            title="Privacy Shield"
-            className="flex items-center gap-1.5 text-xs font-medium py-2 px-3 rounded-lg text-emerald-400 bg-emerald-500/[0.07] border border-emerald-500/20 hover:bg-emerald-500/[0.12] transition-all"
+            title="Privacy Shield & Anonymization Details"
+            className="flex items-center gap-2 text-xs font-semibold py-2 px-3.5 rounded-xl text-emerald-300 bg-emerald-500/10 border border-emerald-500/30 hover:bg-emerald-500/20 hover:border-emerald-400/50 backdrop-blur-md transition-all shadow-sm"
           >
-            <ShieldCheck className="w-3.5 h-3.5" />
-            <span className="hidden lg:inline">Privacy</span>
+            <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
+            <RandomLetterSwap
+              label="Privacy"
+              className="hidden lg:inline font-semibold"
+              staggerDuration={0.02}
+            />
           </button>
 
+          {/* Export Report Button */}
           <button
             onClick={onOpenReport}
-            title="Export Report"
-            className="flex items-center gap-1.5 text-xs font-medium py-2 px-3 rounded-lg text-slate-400 hover:text-slate-200 bg-white/[0.03] border border-white/[0.06] hover:border-white/[0.1] transition-all"
+            title="Export Accessibility Audit Report"
+            className="flex items-center gap-2 text-xs font-semibold py-2 px-3.5 rounded-xl text-slate-300 hover:text-white bg-white/[0.04] border border-white/[0.08] hover:bg-white/[0.08] hover:border-white/20 backdrop-blur-md transition-all"
           >
-            <FileText className="w-3.5 h-3.5" />
-            <span className="hidden lg:inline">Export</span>
+            <FileText className="w-3.5 h-3.5 text-slate-300" />
+            <RandomLetterSwap
+              label="Export"
+              className="hidden lg:inline"
+              staggerDuration={0.02}
+            />
           </button>
 
+          {/* Purge / Trash Button */}
           <button
             onClick={onPurgeData}
-            title="Purge Data"
-            className="flex items-center gap-1.5 text-xs font-medium py-2 px-3 rounded-lg text-rose-400/80 bg-rose-500/[0.06] border border-rose-500/15 hover:bg-rose-500/[0.12] hover:border-rose-500/30 transition-all"
+            title="Purge Temporary Session Data"
+            className="flex items-center justify-center w-9 h-9 rounded-xl text-rose-400 hover:text-rose-200 bg-rose-500/10 border border-rose-500/25 hover:bg-rose-500/20 hover:border-rose-400/50 transition-all backdrop-blur-md"
           >
             <Trash2 className="w-3.5 h-3.5" />
           </button>

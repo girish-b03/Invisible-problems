@@ -1,19 +1,20 @@
 import React, { useState, useEffect } from 'react';
 import { Navbar } from './components/Navbar';
 import { Scanner } from './components/Scanner';
-import { ImageCanvas } from './components/ImageCanvas';
 import { ScoreGauge } from './components/ScoreGauge';
-import { FindingCard } from './components/FindingCard';
+import { InspectionView } from './components/InspectionView';
 import { MapView } from './components/MapView';
 import { Dashboard } from './components/Dashboard';
 import { DemoSelector } from './components/DemoSelector';
 import { PrivacyModal } from './components/PrivacyModal';
 import { ExportReport } from './components/ExportReport';
+import { RandomLetterSwap } from './components/ui/random-letter-swap';
 import { api } from './services/api';
 import { FALLBACK_DEMO_SCENARIOS, FALLBACK_MAP_ISSUES, FALLBACK_DASHBOARD_STATS } from './services/fallbackData';
+import { Sparkles, Layers, ArrowRight, ShieldCheck, AlertOctagon, CheckCircle2 } from 'lucide-react';
 
 export function App() {
-  const [activeTab, setActiveTab] = useState('audit');
+  const [activeTab, setActiveTab] = useState('audit'); // 'audit', 'audit-detail', 'map', 'dashboard'
   const [highContrast, setHighContrast] = useState(false);
   const [privacyShield, setPrivacyShield] = useState(true);
   const [isPrivacyOpen, setIsPrivacyOpen] = useState(false);
@@ -139,9 +140,19 @@ export function App() {
     showNotification('Map refreshed.', 'info');
   };
 
+  const currentScenario = demoScenarios.find(s => s.id === activeScenarioId);
+  const barrierCount = analysisData?.detections?.length || 0;
+
   return (
-    <div className="min-h-screen flex flex-col">
-      {/* Navigation */}
+    <div className="min-h-screen flex flex-col relative selection:bg-sky-500 selection:text-white">
+      {/* Dynamic Ambient Background Light Orbs */}
+      <div className="fixed inset-0 overflow-hidden pointer-events-none z-0">
+        <div className="absolute top-[10%] left-[15%] w-96 h-96 rounded-full bg-sky-500/10 blur-[100px] animate-float" />
+        <div className="absolute bottom-[20%] right-[10%] w-[450px] h-[450px] rounded-full bg-indigo-500/10 blur-[120px] animate-float" style={{ animationDelay: '-3s' }} />
+        <div className="absolute top-[50%] right-[35%] w-80 h-80 rounded-full bg-purple-500/[0.07] blur-[90px] animate-float" style={{ animationDelay: '-6s' }} />
+      </div>
+
+      {/* Navigation Header (Matching Screenshot Pill Design with RandomLetterSwap) */}
       <Navbar
         activeTab={activeTab}
         setActiveTab={setActiveTab}
@@ -154,17 +165,17 @@ export function App() {
         onPurgeData={handlePurgeData}
       />
 
-      {/* Toast Notification */}
+      {/* Glass Toast Notification */}
       {notification && (
         <div className="fixed bottom-6 right-6 z-50 toast-enter">
-          <div className={`flex items-center gap-2.5 px-4 py-3 rounded-xl border text-xs font-semibold shadow-2xl backdrop-blur-lg ${
+          <div className={`flex items-center gap-3 px-5 py-3.5 rounded-2xl border text-xs font-bold shadow-2xl backdrop-blur-2xl ${
             notification.type === 'error'
-              ? 'bg-rose-950/90 border-rose-500/40 text-rose-200'
+              ? 'bg-rose-950/80 border-rose-400/40 text-rose-200 shadow-rose-950/50'
               : notification.type === 'success'
-              ? 'bg-emerald-950/90 border-emerald-500/30 text-emerald-200'
-              : 'bg-dark-700/90 border-sky-500/30 text-sky-200'
+              ? 'bg-emerald-950/80 border-emerald-400/40 text-emerald-200 shadow-emerald-950/50'
+              : 'bg-slate-900/85 border-sky-400/40 text-sky-200 shadow-sky-950/50'
           }`}>
-            <span className={`w-2 h-2 rounded-full animate-pulse ${
+            <span className={`w-2.5 h-2.5 rounded-full animate-ping ${
               notification.type === 'error' ? 'bg-rose-400' : notification.type === 'success' ? 'bg-emerald-400' : 'bg-sky-400'
             }`} />
             {notification.msg}
@@ -172,80 +183,85 @@ export function App() {
         </div>
       )}
 
-      {/* Main Content */}
-      <div className="flex-1 px-4 lg:px-8 pb-8">
-        {/* ─── TAB: LIVE AUDITOR ─── */}
+      {/* Main Content Viewport */}
+      <div className="flex-1 px-4 sm:px-6 lg:px-8 pb-10 relative z-10">
+        {/* ─── TAB: LIVE AUDITOR (FRONT OVERVIEW PAGE) ─── */}
         {activeTab === 'audit' && (
-          <main className="space-y-5 max-w-[1440px] mx-auto">
+          <main className="space-y-6 max-w-[1440px] mx-auto animate-fade-in">
+            {/* 1. Benchmark Environments */}
             <DemoSelector
               scenarios={demoScenarios}
               activeScenarioId={activeScenarioId}
               onSelectScenario={handleSelectScenario}
             />
 
+            {/* 2. Scanner / Upload Component */}
             <Scanner
               onAnalyzeFile={handleAnalyzeFile}
               onSelectDemoScenario={handleSelectScenario}
               isAnalyzing={isAnalyzing}
-              currentScenario={demoScenarios.find(s => s.id === activeScenarioId)}
+              currentScenario={currentScenario}
             />
 
+            {/* 3. Score Gauge (AI Accessibility Observation Score) */}
             {analysisData && <ScoreGauge observationScore={analysisData.observation_score} />}
 
-            {/* Two-Column: Canvas + Findings */}
-            <div className="layout-grid">
-              <div className="h-full">
-                <ImageCanvas
-                  imageDataUri={currentImageDataUri}
-                  svgMarkup={currentSvgMarkup}
-                  detections={analysisData?.detections || []}
-                  selectedDetectionId={selectedDetectionId}
-                  onSelectDetection={(id) => setSelectedDetectionId(id)}
-                  privacyApplied={analysisData?.privacy_applied}
-                  facesCount={analysisData?.faces_anonymized_count}
-                  platesCount={analysisData?.plates_anonymized_count}
-                />
-              </div>
-
-              <div className="space-y-3">
-                <div className="flex items-center justify-between px-1">
-                  <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500">
-                    Potential Barriers ({analysisData?.detections?.length || 0})
-                  </h3>
-                  <span className="text-[10px] text-slate-600 font-medium">
-                    Human Verification Required
-                  </span>
-                </div>
-
-                {analysisData?.detections?.length === 0 ? (
-                  <div className="glass-panel p-8 text-center">
-                    <p className="text-sm font-semibold text-emerald-400 mb-1">
-                      No significant barriers observed.
-                    </p>
-                    <p className="text-xs text-slate-500">
-                      Physical measurements and on-site inspection still recommended.
+            {/* 4. Action Banner / Button to Navigate to Detailed Inspection */}
+            <div className="glass-panel p-6 sm:p-7 shadow-2xl relative overflow-hidden group border-sky-400/30 bg-gradient-to-r from-slate-900/90 via-sky-950/30 to-indigo-950/40 hover:border-sky-400/50 transition-all duration-300">
+              <div className="flex flex-col md:flex-row items-center justify-between gap-6">
+                <div className="flex items-start gap-4">
+                  <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-sky-500/20 to-indigo-500/20 border border-sky-400/40 flex items-center justify-center shrink-0 backdrop-blur-xl group-hover:scale-105 transition-transform">
+                    <Layers className="w-6 h-6 text-sky-300" />
+                  </div>
+                  <div>
+                    <div className="flex items-center gap-2.5 mb-1.5">
+                      <h3 className="text-base sm:text-lg font-extrabold font-heading text-white">
+                        Spatial Scene Analysis &amp; Barrier Inspection
+                      </h3>
+                      <span className="text-xs font-bold font-mono text-sky-300 bg-sky-500/15 px-2.5 py-0.5 rounded-full border border-sky-400/30">
+                        {barrierCount} Barrier{barrierCount !== 1 ? 's' : ''} Detected
+                      </span>
+                    </div>
+                    <p className="text-xs text-slate-300 max-w-2xl leading-relaxed">
+                      Explore the interactive 2D spatial canvas with computer vision bounding boxes, multi-persona impact matrix (Wheelchair, Low-Vision, Elderly), and on-site human verification tools.
                     </p>
                   </div>
-                ) : (
-                  analysisData?.detections?.map((detection) => (
-                    <FindingCard
-                      key={detection.id}
-                      detection={detection}
-                      isSelected={selectedDetectionId === detection.id}
-                      onSelect={(id) => setSelectedDetectionId(id)}
-                      onVerify={handleVerifyDetection}
-                      onAddToMap={handleAddToMap}
-                    />
-                  ))
-                )}
+                </div>
+
+                <button
+                  onClick={() => setActiveTab('audit-detail')}
+                  className="btn btn-primary text-sm py-3.5 px-6 rounded-2xl flex items-center gap-3 shrink-0 shadow-xl shadow-sky-500/30 hover:scale-105 transition-transform"
+                >
+                  <RandomLetterSwap
+                    label={`Inspect Spatial Scene & Findings (${barrierCount})`}
+                    className="font-bold"
+                    staggerDuration={0.02}
+                  />
+                  <ArrowRight className="w-4 h-4" />
+                </button>
               </div>
             </div>
           </main>
         )}
 
+        {/* ─── TAB: DETAILED INSPECTION VIEW (SEPARATE PAGE) ─── */}
+        {activeTab === 'audit-detail' && (
+          <InspectionView
+            analysisData={analysisData}
+            currentImageDataUri={currentImageDataUri}
+            currentSvgMarkup={currentSvgMarkup}
+            selectedDetectionId={selectedDetectionId}
+            setSelectedDetectionId={setSelectedDetectionId}
+            onVerifyDetection={handleVerifyDetection}
+            onAddToMap={handleAddToMap}
+            onBack={() => setActiveTab('audit')}
+            activeScenarioTitle={currentScenario?.title}
+          />
+        )}
+
         {/* ─── TAB: MAP ─── */}
         {activeTab === 'map' && (
-          <main className="max-w-[1440px] mx-auto">
+          <main className="max-w-[1440px] mx-auto animate-fade-in">
             <MapView
               issues={mapIssues}
               onVerifyIssue={(id, action) => handleVerifyDetection(id, action)}
@@ -256,19 +272,19 @@ export function App() {
 
         {/* ─── TAB: DASHBOARD ─── */}
         {activeTab === 'dashboard' && (
-          <main className="max-w-[1440px] mx-auto">
+          <main className="max-w-[1440px] mx-auto animate-fade-in">
             <Dashboard stats={dashboardStats} />
           </main>
         )}
       </div>
 
-      {/* Footer */}
-      <footer className="px-4 lg:px-8 py-6 border-t border-white/[0.04] text-center text-xs text-slate-600 space-y-1.5">
-        <p className="font-semibold text-slate-400">
-          Invisible Problems • AI-Powered Observable Accessibility Barrier Auditor
+      {/* Frosted Glass Footer */}
+      <footer className="relative z-10 px-4 sm:px-6 lg:px-8 py-8 border-t border-white/[0.06] text-center text-xs text-slate-400 space-y-2 bg-slate-950/40 backdrop-blur-xl">
+        <p className="font-bold text-slate-300 font-heading">
+          Invisible Problems &bull; AI-Powered Observable Accessibility Barrier Auditor
         </p>
-        <p className="max-w-2xl mx-auto text-[11px] text-slate-600 leading-relaxed">
-          <strong>Notice:</strong> This application identifies observable potential barriers. It does not certify ADA, ISO, or building code compliance.
+        <p className="max-w-2xl mx-auto text-[11px] text-slate-400 leading-relaxed">
+          <strong>Ethical Notice:</strong> This application identifies observable potential barriers in public imagery. It does not certify ADA, ISO, or municipal building code compliance.
         </p>
       </footer>
 

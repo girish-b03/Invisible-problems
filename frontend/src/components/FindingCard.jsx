@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import {
   CheckCircle, XCircle, Edit3, MapPin, AlertTriangle,
-  HelpCircle, Ruler, Lightbulb, Eye, Check
+  HelpCircle, Ruler, Lightbulb, Eye, Check, Sparkles
 } from 'lucide-react';
 
 export function FindingCard({
@@ -53,76 +53,76 @@ export function FindingCard({
   return (
     <div
       onClick={() => onSelect(id)}
-      className={`glass-panel p-4 transition-all duration-200 cursor-pointer animate-fade-in ${
+      className={`glass-panel p-5 transition-all duration-300 cursor-pointer animate-fade-in ${
         isSelected
-          ? 'border-sky-500/50 bg-sky-500/[0.04] shadow-lg shadow-sky-500/5 ring-1 ring-sky-500/20'
-          : 'hover:border-white/[0.1] hover:bg-white/[0.02]'
+          ? 'border-sky-400/60 bg-sky-500/[0.08] shadow-[0_0_30px_rgba(56,189,248,0.25)] ring-2 ring-sky-400/30 scale-[1.01]'
+          : 'hover:border-white/20 hover:bg-white/[0.05] hover:scale-[1.005]'
       }`}
     >
       {/* Header */}
-      <div className="flex flex-wrap items-start justify-between gap-2 mb-3">
+      <div className="flex flex-wrap items-start justify-between gap-2.5 mb-3.5">
         <div className="flex-1 min-w-0">
           {isEditing ? (
             <input
               type="text" value={editedTitle}
               onChange={(e) => setEditedTitle(e.target.value)}
-              className="w-full bg-dark-900 border border-sky-500/40 rounded-lg px-3 py-1.5 text-sm text-white font-semibold focus:outline-none focus:ring-1 focus:ring-sky-500/50"
+              className="w-full bg-slate-950/80 border border-sky-400/50 rounded-xl px-3.5 py-2 text-sm text-white font-bold focus:outline-none focus:ring-2 focus:ring-sky-400/50 backdrop-blur-xl"
               onClick={(e) => e.stopPropagation()}
             />
           ) : (
-            <h3 className="text-sm font-bold text-slate-100 flex items-center gap-2">
+            <h3 className="text-sm sm:text-base font-extrabold text-white flex items-center gap-2 font-heading tracking-tight">
               <span className="truncate">{title}</span>
               {verifiedState === 'confirmed' && (
-                <span className="shrink-0 inline-flex items-center gap-1 text-[9px] font-bold text-emerald-400 bg-emerald-500/10 px-1.5 py-0.5 rounded border border-emerald-500/20">
+                <span className="shrink-0 inline-flex items-center gap-1 text-[9px] font-extrabold text-emerald-300 bg-emerald-500/20 px-2 py-0.5 rounded-full border border-emerald-400/40 backdrop-blur-md">
                   <Check className="w-2.5 h-2.5" /> Verified
                 </span>
               )}
               {verifiedState === 'rejected' && (
-                <span className="shrink-0 inline-flex items-center gap-1 text-[9px] font-bold text-rose-400 bg-rose-500/10 px-1.5 py-0.5 rounded border border-rose-500/20">
+                <span className="shrink-0 inline-flex items-center gap-1 text-[9px] font-extrabold text-rose-300 bg-rose-500/20 px-2 py-0.5 rounded-full border border-rose-400/40 backdrop-blur-md">
                   <XCircle className="w-2.5 h-2.5" /> Rejected
                 </span>
               )}
             </h3>
           )}
-          <span className="text-[10px] text-slate-500 capitalize">
+          <span className="text-[11px] text-slate-400 font-medium capitalize mt-0.5 block">
             {category?.replace('_', ' ')}
           </span>
         </div>
 
         <div className="flex items-center gap-2 shrink-0">
           {getSeverityBadge(severity)}
-          <div className="flex items-center gap-1 bg-white/[0.04] px-2 py-1 rounded-lg border border-white/[0.06] text-[11px] font-mono">
-            <span className="text-slate-500">Conf</span>
-            <span className="font-bold text-sky-300">{Math.round(confidence * 100)}%</span>
+          <div className="flex items-center gap-1.5 bg-white/[0.05] px-2.5 py-1 rounded-xl border border-white/[0.08] text-xs font-mono backdrop-blur-md">
+            <span className="text-slate-400 text-[10px]">Conf</span>
+            <span className="font-extrabold text-sky-300">{Math.round(confidence * 100)}%</span>
           </div>
         </div>
       </div>
 
       {/* Observational Warning */}
       {is_observable_concern_only && (
-        <div className="mb-3 p-2.5 rounded-lg bg-amber-500/[0.06] border border-amber-500/15 text-[11px] text-amber-200/80 flex items-center gap-2">
-          <AlertTriangle className="w-3.5 h-3.5 text-amber-400 shrink-0" />
-          <span><strong>Observational only</strong> — requires on-site verification.</span>
+        <div className="mb-3.5 p-3 rounded-xl bg-amber-500/[0.08] border border-amber-500/25 text-xs text-amber-200 flex items-center gap-2 backdrop-blur-md">
+          <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0" />
+          <span><strong>Observational Only</strong>: Requires on-site inspector measurement.</span>
         </div>
       )}
 
       {/* Evidence */}
-      <div className="mb-3 bg-white/[0.02] p-3 rounded-xl border border-white/[0.05]">
-        <div className="text-[10px] font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1.5 mb-1">
-          <Eye className="w-3 h-3 text-sky-400" />
-          Evidence
+      <div className="mb-3.5 bg-white/[0.03] p-3.5 rounded-2xl border border-white/[0.07] backdrop-blur-xl">
+        <div className="text-[10px] font-extrabold uppercase tracking-widest text-slate-400 flex items-center gap-1.5 mb-1.5">
+          <Eye className="w-3.5 h-3.5 text-sky-400" />
+          Visual Evidence
         </div>
-        <p className="text-xs text-slate-300 leading-relaxed italic">"{evidence}"</p>
+        <p className="text-xs text-slate-200 leading-relaxed italic">"{evidence}"</p>
       </div>
 
-      {/* Personas */}
-      <div className="mb-3">
-        <div className="text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">
-          Affected Groups
+      {/* Affected Personas */}
+      <div className="mb-3.5">
+        <div className="text-[10px] font-extrabold uppercase tracking-widest text-slate-400 mb-2">
+          Affected User Groups
         </div>
         <div className="flex flex-wrap gap-1.5">
           {affected_accessibility_needs.map((p) => (
-            <span key={p} className="badge badge-persona text-[10px]">
+            <span key={p} className="badge badge-persona">
               {personaMap[p] || p}
             </span>
           ))}
@@ -131,52 +131,52 @@ export function FindingCard({
 
       {/* Measurement */}
       {estimated_measurement && (
-        <div className="mb-3 flex items-start gap-2 bg-white/[0.02] p-2.5 rounded-lg border border-white/[0.05] text-xs">
-          <Ruler className="w-3.5 h-3.5 text-amber-400 shrink-0 mt-0.5" />
+        <div className="mb-3.5 flex items-start gap-2.5 bg-white/[0.03] p-3 rounded-xl border border-white/[0.07] text-xs backdrop-blur-md">
+          <Ruler className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
           <div>
-            <span className="font-medium text-slate-300">{estimated_measurement}</span>
-            <div className="text-[10px] text-amber-400/70 mt-0.5">Visual estimate — physical measurement required.</div>
+            <span className="font-bold text-slate-200">{estimated_measurement}</span>
+            <div className="text-[10px] text-amber-300/80 mt-0.5">Visual estimation — physical calibration required.</div>
           </div>
         </div>
       )}
 
       {/* Recommendation */}
-      <div className="mb-3 flex items-start gap-2 bg-emerald-500/[0.04] p-2.5 rounded-lg border border-emerald-500/15 text-xs">
-        <Lightbulb className="w-3.5 h-3.5 text-emerald-400 shrink-0 mt-0.5" />
+      <div className="mb-3.5 flex items-start gap-2.5 bg-emerald-500/[0.07] p-3 rounded-xl border border-emerald-500/20 text-xs backdrop-blur-md">
+        <Lightbulb className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
         <div>
-          <span className="font-medium text-emerald-300">Recommendation: </span>
-          <span className="text-emerald-200/80">{recommendation}</span>
+          <span className="font-bold text-emerald-300">Recommendation: </span>
+          <span className="text-emerald-100/90 leading-relaxed">{recommendation}</span>
         </div>
       </div>
 
       {/* Uncertainty */}
-      <div className="mb-3 flex items-start gap-2 bg-white/[0.015] p-2.5 rounded-lg border border-white/[0.05] text-xs text-slate-500">
-        <HelpCircle className="w-3.5 h-3.5 text-slate-600 shrink-0 mt-0.5" />
+      <div className="mb-3.5 flex items-start gap-2.5 bg-white/[0.02] p-2.5 rounded-xl border border-white/[0.06] text-xs text-slate-400 backdrop-blur-md">
+        <HelpCircle className="w-4 h-4 text-slate-500 shrink-0 mt-0.5" />
         <div>
-          <span className="font-medium text-slate-400">Uncertainty: </span>
+          <span className="font-semibold text-slate-300">Uncertainty: </span>
           <span>{uncertainty_explanation}</span>
         </div>
       </div>
 
-      {/* Notes */}
+      {/* Notes Input */}
       {showNotesInput && (
-        <div className="mb-3" onClick={(e) => e.stopPropagation()}>
+        <div className="mb-3.5" onClick={(e) => e.stopPropagation()}>
           <textarea
-            placeholder="Add auditor notes..."
+            placeholder="Add on-site auditor notes & physical measurements..."
             value={userNotes}
             onChange={(e) => setUserNotes(e.target.value)}
-            className="w-full bg-dark-900 border border-white/[0.1] rounded-lg p-2.5 text-xs text-white placeholder-slate-600 resize-none h-16 focus:outline-none focus:border-sky-500/40"
+            className="w-full bg-slate-950/90 border border-white/20 rounded-xl p-3 text-xs text-white placeholder-slate-500 resize-none h-18 focus:outline-none focus:border-sky-400 focus:ring-1 focus:ring-sky-400/50 backdrop-blur-xl"
           />
         </div>
       )}
 
       {/* Actions */}
-      <div className="pt-3 border-t border-white/[0.05] flex flex-wrap items-center justify-between gap-2" onClick={(e) => e.stopPropagation()}>
-        <div className="flex items-center gap-1.5">
+      <div className="pt-3.5 border-t border-white/[0.08] flex flex-wrap items-center justify-between gap-2" onClick={(e) => e.stopPropagation()}>
+        <div className="flex items-center gap-2">
           <button
             onClick={handleConfirm}
-            className={`btn text-[11px] py-1.5 px-3 rounded-lg ${
-              verifiedState === 'confirmed' ? 'btn-emerald' : 'btn-secondary text-emerald-400 hover:bg-emerald-500/10'
+            className={`btn text-xs py-2 px-3.5 rounded-xl ${
+              verifiedState === 'confirmed' ? 'btn-emerald' : 'btn-secondary text-emerald-300 hover:bg-emerald-500/15 hover:border-emerald-400/40'
             }`}
           >
             <CheckCircle className="w-3.5 h-3.5" />
@@ -185,8 +185,8 @@ export function FindingCard({
 
           <button
             onClick={handleReject}
-            className={`btn text-[11px] py-1.5 px-3 rounded-lg ${
-              verifiedState === 'rejected' ? 'btn-danger' : 'btn-secondary text-rose-400 hover:bg-rose-500/10'
+            className={`btn text-xs py-2 px-3.5 rounded-xl ${
+              verifiedState === 'rejected' ? 'btn-danger' : 'btn-secondary text-rose-300 hover:bg-rose-500/15 hover:border-rose-400/40'
             }`}
           >
             <XCircle className="w-3.5 h-3.5" />
@@ -194,27 +194,27 @@ export function FindingCard({
           </button>
 
           {isEditing ? (
-            <button onClick={handleSaveEdit} className="btn btn-primary text-[11px] py-1.5 px-3 rounded-lg">
+            <button onClick={handleSaveEdit} className="btn btn-primary text-xs py-2 px-4 rounded-xl">
               Save
             </button>
           ) : (
             <button
               onClick={() => { setIsEditing(true); setShowNotesInput(true); }}
-              className="btn btn-secondary text-[11px] py-1.5 px-2.5 text-slate-400"
+              className="btn btn-secondary text-xs py-2 px-3 text-slate-300 hover:text-white"
             >
-              <Edit3 className="w-3 h-3" />
+              <Edit3 className="w-3.5 h-3.5" />
             </button>
           )}
         </div>
 
         <button
           onClick={handleMapAdd}
-          className={`btn text-[11px] py-1.5 px-3 rounded-lg ${
-            verifiedState === 'added_map' ? 'btn-primary' : 'btn-secondary text-sky-400 hover:bg-sky-500/10'
+          className={`btn text-xs py-2 px-3.5 rounded-xl ${
+            verifiedState === 'added_map' ? 'btn-primary' : 'btn-secondary text-sky-300 hover:bg-sky-500/15 hover:border-sky-400/40'
           }`}
         >
           <MapPin className="w-3.5 h-3.5" />
-          {verifiedState === 'added_map' ? 'On Map' : '+ Map'}
+          {verifiedState === 'added_map' ? 'Pinned on Map' : '+ Pin on Map'}
         </button>
       </div>
     </div>
